@@ -1,0 +1,1228 @@
+(() => {
+  "use strict";
+
+  const PAGE_SIZE = 40;
+  const FLAGS_STORAGE_KEY = "sscasn_2026_flags_v1";
+  const CHECKLIST_STORAGE_KEY = "sscasn_2026_checklist_v1";
+  const PROFILE_STORAGE_KEY = "sscasn_2026_profile_v1";
+  const THEME_STORAGE_KEY = "sscasn_2026_theme";
+  const MAX_COMPARE = 3;
+
+  const state = {
+    raw: [],
+    byId: new Map(),
+    persyaratanDict: {},
+    filtered: [],
+    page: 1,
+    flagTab: "all",
+    search: "",
+    sort: "default",
+    event: "",
+    pengadaan: "",
+    formasi: "",
+    instansi: "",
+    edu: "",
+    age: "",
+    hasSalary: false,
+    highSalaryOnly: false,
+    bigQuotaOnly: false,
+    noStrOnly: false,
+    disabilitasOnly: false,
+    hideIgnored: true,
+    flags: readJsonStorage(FLAGS_STORAGE_KEY, {}),
+    checklists: readJsonStorage(CHECKLIST_STORAGE_KEY, {}),
+    compareIds: [],
+    activeModalId: null,
+  };
+
+  const els = {
+    statTotalRecords: document.getElementById("stat-total-records"),
+    statTotalQuota: document.getElementById("stat-total-quota"),
+    statTotalAgencies: document.getElementById("stat-total-agencies"),
+    statFilteredCount: document.getElementById("stat-filtered-count"),
+    statCollectedAt: document.getElementById("stat-collected-at"),
+
+    countAll: document.getElementById("count-all"),
+    countFlagged: document.getElementById("count-flagged"),
+    countPriority: document.getElementById("count-priority"),
+    countTarget: document.getElementById("count-target"),
+    countIgnored: document.getElementById("count-ignored"),
+
+    searchInput: document.getElementById("search-input"),
+    clearSearchBtn: document.getElementById("clear-search-btn"),
+    sortSelect: document.getElementById("sort-select"),
+    filterEvent: document.getElementById("filter-event"),
+    filterPengadaan: document.getElementById("filter-pengadaan"),
+    filterFormasi: document.getElementById("filter-formasi"),
+    filterInstansi: document.getElementById("filter-instansi"),
+    filterEdu: document.getElementById("filter-edu"),
+    eduOptions: document.getElementById("edu-options"),
+    profileAge: document.getElementById("profile-age"),
+
+    filterHasSalary: document.getElementById("filter-has-salary"),
+    presetHighSalary: document.getElementById("preset-high-salary"),
+    presetBigQuota: document.getElementById("preset-big-quota"),
+    presetNoStr: document.getElementById("preset-no-str"),
+    filterDisabilitas: document.getElementById("filter-disabilitas"),
+    filterHideIgnored: document.getElementById("filter-hide-ignored"),
+
+    copyFilterLinkBtn: document.getElementById("copy-filter-link-btn"),
+    resetFiltersBtn: document.getElementById("reset-filters-btn"),
+    emptyResetBtn: document.getElementById("empty-reset-btn"),
+    exportCsvBtn: document.getElementById("export-csv-btn"),
+    exportJsonBtn: document.getElementById("export-json-btn"),
+    importJsonBtn: document.getElementById("import-json-btn"),
+    importJsonInput: document.getElementById("import-json-input"),
+
+    resultsSummary: document.getElementById("results-summary"),
+    cardsGrid: document.getElementById("cards-grid"),
+    emptyState: document.getElementById("empty-state"),
+    paginationTop: document.getElementById("pagination-top"),
+    paginationBottom: document.getElementById("pagination-bottom"),
+
+    themeToggle: document.getElementById("theme-toggle"),
+    mobileMenuBtn: document.getElementById("mobile-menu-btn"),
+    mobileDrawer: document.getElementById("mobile-drawer"),
+
+    modal: document.getElementById("detail-modal"),
+    modalCloseBtn: document.getElementById("modal-close-btn"),
+    modalEvent: document.getElementById("modal-event"),
+    modalTitle: document.getElementById("modal-title"),
+    modalAgency: document.getElementById("modal-agency"),
+    modalSpecs: document.getElementById("modal-specs"),
+    modalJobdescBlock: document.getElementById("modal-jobdesc-block"),
+    modalJobdesc: document.getElementById("modal-jobdesc"),
+    modalRequirements: document.getElementById("modal-requirements"),
+    modalReqProgress: document.getElementById("modal-req-progress"),
+    modalNoteInput: document.getElementById("modal-note-input"),
+    modalCopyLinkBtn: document.getElementById("modal-copy-link-btn"),
+
+    compareDock: document.getElementById("compare-dock"),
+    compareDockLabel: document.getElementById("compare-dock-label"),
+    openCompareBtn: document.getElementById("open-compare-btn"),
+    clearCompareBtn: document.getElementById("clear-compare-btn"),
+    compareModal: document.getElementById("compare-modal"),
+    compareCloseBtn: document.getElementById("compare-close-btn"),
+    compareTableWrap: document.getElementById("compare-table-wrap"),
+  };
+
+  function readJsonStorage(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function writeJsonStorage(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function initTheme() {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === "dark" || saved === "light") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    const next = current === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // ignore
+    }
+  }
+
+  function formatNumber(n) {
+    return new Intl.NumberFormat("id-ID").format(n || 0);
+  }
+
+  function formatCurrency(val) {
+    if (val === null || val === undefined || val === "") return null;
+    const num = Number(val);
+    if (!Number.isFinite(num) || num <= 0) return null;
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(num);
+  }
+
+  function formatSalaryRange(minVal, maxVal) {
+    const minStr = formatCurrency(minVal);
+    const maxStr = formatCurrency(maxVal);
+    if (minStr && maxStr) return `${minStr} – ${maxStr}`;
+    if (maxStr) return `s.d. ${maxStr}`;
+    if (minStr) return `Mulai ${minStr}`;
+    return "Tidak dicantumkan";
+  }
+
+  function formatEducationSummary(item, maxTokens = 3) {
+    const tokens = item._eduTokens;
+    if (!tokens || tokens.length === 0) {
+      return escapeHtml(item.group_pendidikan || "Lihat detail persyaratan");
+    }
+
+    let ordered = tokens;
+    const eduQuery = state.edu.trim().toUpperCase();
+    if (eduQuery) {
+      const matched = tokens.filter((t) => t.includes(eduQuery));
+      const rest = tokens.filter((t) => !t.includes(eduQuery));
+      ordered = [...matched, ...rest];
+    }
+
+    if (ordered.length <= maxTokens) {
+      return escapeHtml(ordered.join(" · "));
+    }
+
+    const shown = ordered.slice(0, maxTokens).map(escapeHtml).join(" · ");
+    const remaining = ordered.length - maxTokens;
+    return `${shown} <span class="edu-more-badge">+${remaining} jurusan</span>`;
+  }
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function getFlagEntry(id) {
+    return state.flags[id] || { flag: "", note: "" };
+  }
+
+  function setFlag(id, flagValue) {
+    const existing = getFlagEntry(id);
+    const nextFlag = existing.flag === flagValue ? "" : flagValue;
+    updateFlagState(id, nextFlag, existing.note || "");
+  }
+
+  function setModalFlagExplicit(id, flagValue) {
+    const existing = getFlagEntry(id);
+    updateFlagState(id, flagValue, existing.note || "");
+  }
+
+  function updateFlagState(id, flag, note) {
+    if (!flag && !note.trim()) {
+      delete state.flags[id];
+    } else {
+      state.flags[id] = { flag, note };
+    }
+    writeJsonStorage(FLAGS_STORAGE_KEY, state.flags);
+    updateFlagCounts();
+    applyFiltersAndRender(false);
+    if (state.activeModalId === id) {
+      syncModalFlagButtons(id);
+    }
+  }
+
+  function setNote(id, noteText) {
+    const existing = getFlagEntry(id);
+    if (!existing.flag && !noteText.trim()) {
+      delete state.flags[id];
+    } else {
+      state.flags[id] = { flag: existing.flag || "", note: noteText };
+    }
+    writeJsonStorage(FLAGS_STORAGE_KEY, state.flags);
+    renderCards();
+  }
+
+  function updateFlagCounts() {
+    let flagged = 0;
+    let priority = 0;
+    let target = 0;
+    let ignored = 0;
+
+    for (const entry of Object.values(state.flags)) {
+      if (entry && entry.flag) {
+        flagged++;
+        if (entry.flag === "priority") priority++;
+        else if (entry.flag === "target") target++;
+        else if (entry.flag === "ignored") ignored++;
+      }
+    }
+
+    els.countAll.textContent = formatNumber(state.raw.length);
+    els.countFlagged.textContent = formatNumber(flagged);
+    els.countPriority.textContent = formatNumber(priority);
+    els.countTarget.textContent = formatNumber(target);
+    els.countIgnored.textContent = formatNumber(ignored);
+  }
+
+  function populateFacets() {
+    const events = new Set();
+    const pengadaan = new Set();
+    const formasi = new Set();
+    const instansi = new Set();
+    const eduTokens = new Set();
+
+    let totalQuota = 0;
+
+    for (const item of state.raw) {
+      if (item.nama_event) events.add(item.nama_event);
+      if (item.jenis_pengadaan) pengadaan.add(item.jenis_pengadaan);
+      if (item.jenis_formasi) formasi.add(item.jenis_formasi);
+      if (item.instansi) instansi.add(item.instansi);
+      for (const tok of item._eduTokens) eduTokens.add(tok);
+      totalQuota += Number(item.jumlah || 0);
+    }
+
+    fillSelect(els.filterEvent, Array.from(events).sort());
+    fillSelect(els.filterPengadaan, Array.from(pengadaan).sort());
+    fillSelect(els.filterFormasi, Array.from(formasi).sort());
+    fillSelect(els.filterInstansi, Array.from(instansi).sort((a, b) => a.localeCompare(b, "id")));
+
+    els.eduOptions.innerHTML = Array.from(eduTokens)
+      .sort((a, b) => a.localeCompare(b, "id"))
+      .map((tok) => `<option value="${escapeHtml(tok)}"></option>`)
+      .join("");
+
+    els.statTotalRecords.textContent = formatNumber(state.raw.length);
+    els.statTotalQuota.textContent = formatNumber(totalQuota);
+    els.statTotalAgencies.textContent = formatNumber(instansi.size);
+  }
+
+  function fillSelect(selectEl, options) {
+    const first = selectEl.options[0];
+    selectEl.innerHTML = "";
+    selectEl.appendChild(first);
+    for (const opt of options) {
+      const el = document.createElement("option");
+      el.value = opt;
+      el.textContent = opt;
+      selectEl.appendChild(el);
+    }
+  }
+
+  function saveProfilePrefs() {
+    writeJsonStorage(PROFILE_STORAGE_KEY, { edu: state.edu, age: state.age });
+  }
+
+  function restoreProfileAndUrl() {
+    const savedProfile = readJsonStorage(PROFILE_STORAGE_KEY, {});
+    const params = new URLSearchParams(window.location.search);
+
+    state.search = params.get("q") || "";
+    state.sort = params.get("sort") || "default";
+    state.event = params.get("event") || "";
+    state.pengadaan = params.get("pengadaan") || "";
+    state.formasi = params.get("formasi") || "";
+    state.instansi = params.get("instansi") || "";
+    state.edu = params.get("edu") ?? savedProfile.edu ?? "";
+    state.age = params.get("age") ?? savedProfile.age ?? "";
+    state.flagTab = params.get("tab") || "all";
+
+    els.searchInput.value = state.search;
+    els.clearSearchBtn.hidden = state.search.length === 0;
+    els.sortSelect.value = state.sort;
+    els.filterEvent.value = state.event;
+    els.filterPengadaan.value = state.pengadaan;
+    els.filterFormasi.value = state.formasi;
+    els.filterInstansi.value = state.instansi;
+    els.filterEdu.value = state.edu;
+    els.profileAge.value = state.age;
+    syncFlagTabButtons();
+
+    return params.get("id") || "";
+  }
+
+  function syncUrlFromState() {
+    const params = new URLSearchParams();
+    if (state.search) params.set("q", state.search);
+    if (state.sort !== "default") params.set("sort", state.sort);
+    if (state.event) params.set("event", state.event);
+    if (state.pengadaan) params.set("pengadaan", state.pengadaan);
+    if (state.formasi) params.set("formasi", state.formasi);
+    if (state.instansi) params.set("instansi", state.instansi);
+    if (state.edu) params.set("edu", state.edu);
+    if (state.age) params.set("age", state.age);
+    if (state.flagTab !== "all") params.set("tab", state.flagTab);
+    if (state.activeModalId) params.set("id", state.activeModalId);
+
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    history.replaceState(null, "", nextUrl);
+  }
+
+  function applyFiltersAndRender(resetPage = true) {
+    if (resetPage) state.page = 1;
+
+    const query = state.search.trim().toLowerCase();
+    const terms = query ? query.split(/\s+/).filter(Boolean) : [];
+    const eduQuery = state.edu.trim().toUpperCase();
+    const ageNum = state.age ? Number(state.age) : null;
+
+    const out = state.raw.filter((item) => {
+      const flag = state.flags[item.id]?.flag || "";
+
+      if (state.flagTab === "flagged" && !flag) return false;
+      if (state.flagTab === "priority" && flag !== "priority") return false;
+      if (state.flagTab === "target" && flag !== "target") return false;
+      if (state.flagTab === "ignored" && flag !== "ignored") return false;
+      if (state.flagTab === "all" && state.hideIgnored && flag === "ignored") return false;
+
+      if (state.event && item.nama_event !== state.event) return false;
+      if (state.pengadaan && item.jenis_pengadaan !== state.pengadaan) return false;
+      if (state.formasi && item.jenis_formasi !== state.formasi) return false;
+      if (state.instansi && item.instansi !== state.instansi) return false;
+
+      if (eduQuery) {
+        const eduText = (item.nama_pendidikan || item.group_pendidikan || "").toUpperCase();
+        if (!eduText.includes(eduQuery)) return false;
+      }
+
+      if (ageNum !== null && Number.isFinite(ageNum) && ageNum > 0) {
+        if (item.usia_min && ageNum < Number(item.usia_min)) return false;
+        if (item.usia_max && ageNum > Number(item.usia_max)) return false;
+      }
+
+      const maxSal = Number(item.penghasilan_max || item.penghasilan_min || 0);
+      if (state.hasSalary && maxSal <= 0) return false;
+      if (state.highSalaryOnly && maxSal < 8000000) return false;
+      if (state.bigQuotaOnly && Number(item.jumlah || 0) < 10) return false;
+      if (state.noStrOnly && Boolean(item.is_butuh_str)) return false;
+
+      if (state.disabilitasOnly) {
+        const isDis =
+          item.is_disabilitas === 1 ||
+          item.is_disabilitas === true ||
+          (item.jenis_formasi && item.jenis_formasi.toLowerCase().includes("disabilitas"));
+        if (!isDis) return false;
+      }
+
+      for (const t of terms) {
+        if (!item._searchText.includes(t)) return false;
+      }
+
+      return true;
+    });
+
+    sortRecords(out);
+    state.filtered = out;
+
+    els.statFilteredCount.textContent = formatNumber(out.length);
+    syncUrlFromState();
+    renderCards();
+    renderPagination();
+  }
+
+  function sortRecords(arr) {
+    const mode = state.sort;
+    if (mode === "default") return;
+
+    const flagRank = { priority: 1, target: 2, "": 3, ignored: 4 };
+
+    arr.sort((a, b) => {
+      switch (mode) {
+        case "quota-desc":
+          return Number(b.jumlah || 0) - Number(a.jumlah || 0);
+        case "quota-asc":
+          return Number(a.jumlah || 0) - Number(b.jumlah || 0);
+        case "jabatan-asc":
+          return (a.nama_jabatan || "").localeCompare(b.nama_jabatan || "", "id");
+        case "jabatan-desc":
+          return (b.nama_jabatan || "").localeCompare(a.nama_jabatan || "", "id");
+        case "instansi-asc":
+          return (a.instansi || "").localeCompare(b.instansi || "", "id");
+        case "lokasi-asc":
+          return (a.lokasi_formasi || "").localeCompare(b.lokasi_formasi || "", "id");
+        case "salary-desc":
+          return Number(b.penghasilan_max || b.penghasilan_min || 0) - Number(a.penghasilan_max || a.penghasilan_min || 0);
+        case "flag-first": {
+          const fa = state.flags[a.id]?.flag || "";
+          const fb = state.flags[b.id]?.flag || "";
+          return (flagRank[fa] || 3) - (flagRank[fb] || 3);
+        }
+        default:
+          return 0;
+      }
+    });
+  }
+
+  function renderCards() {
+    const total = state.filtered.length;
+    if (total === 0) {
+      els.cardsGrid.innerHTML = "";
+      els.emptyState.hidden = false;
+      els.resultsSummary.textContent = "0 formasi ditemukan";
+      return;
+    }
+
+    els.emptyState.hidden = true;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (state.page > totalPages) state.page = totalPages;
+
+    const startIdx = (state.page - 1) * PAGE_SIZE;
+    const endIdx = Math.min(startIdx + PAGE_SIZE, total);
+    const slice = state.filtered.slice(startIdx, endIdx);
+
+    els.resultsSummary.textContent = `Menampilkan ${formatNumber(startIdx + 1)}–${formatNumber(endIdx)} dari ${formatNumber(total)} formasi`;
+
+    const html = slice
+      .map((item) => {
+        const entry = getFlagEntry(item.id);
+        const flag = entry.flag || "";
+        const note = entry.note || "";
+        const isCompared = state.compareIds.includes(item.id);
+        const salary =
+          Number(item.penghasilan_max) > 0 || Number(item.penghasilan_min) > 0
+            ? formatSalaryRange(item.penghasilan_min, item.penghasilan_max)
+            : null;
+
+        return `
+          <article class="bezel-shell formasi-card-shell" data-id="${escapeHtml(item.id)}">
+            <div class="bezel-core formasi-card-core">
+              <div>
+                <div class="card-top">
+                  <div>
+                    <p class="card-agency">${escapeHtml(item.instansi || "Instansi tidak tercatat")}</p>
+                    <h3 class="card-title">${escapeHtml(item.nama_jabatan || "Tanpa Nama Jabatan")}</h3>
+                  </div>
+                  <span class="card-quota-pill">${formatNumber(item.jumlah)} kebutuhan</span>
+                </div>
+
+                <div class="card-meta-list" style="margin-top: 14px;">
+                  <div class="card-meta-item">
+                    <span class="meta-key">Lokasi</span>
+                    <span>${escapeHtml(item.lokasi_formasi || "—")}</span>
+                  </div>
+                  <div class="card-meta-item">
+                    <span class="meta-key">Pendidikan</span>
+                    <span>${formatEducationSummary(item, 3)}</span>
+                  </div>
+                  ${
+                    salary
+                      ? `<div class="card-meta-item">
+                          <span class="meta-key">Penghasilan</span>
+                          <span>${escapeHtml(salary)}</span>
+                        </div>`
+                      : ""
+                  }
+                </div>
+
+                <div class="card-tags" style="margin-top: 14px;">
+                  <span class="tag-chip">${escapeHtml(item.jenis_pengadaan || "CASN")}</span>
+                  <span class="tag-chip">${escapeHtml(item.jenis_formasi || "UMUM")}</span>
+                  ${item.jabatan_kode ? `<span class="tag-chip tag-code">${escapeHtml(item.jabatan_kode)}</span>` : ""}
+                  ${item.is_butuh_str ? `<span class="tag-chip">Wajib STR</span>` : ""}
+                </div>
+                ${note ? `<p class="card-note-preview" style="margin-top: 12px;">Catatan: ${escapeHtml(note)}</p>` : ""}
+              </div>
+
+              <div class="card-actions">
+                <div class="flag-bar" role="group" aria-label="Tandai formasi">
+                  <button type="button" class="flag-btn ${flag === "priority" ? "is-selected" : ""}" data-action="flag" data-flag="priority">Prioritas</button>
+                  <button type="button" class="flag-btn ${flag === "target" ? "is-selected" : ""}" data-action="flag" data-flag="target">Target</button>
+                  <button type="button" class="flag-btn ${flag === "ignored" ? "is-selected" : ""}" data-action="flag" data-flag="ignored">Abaikan</button>
+                </div>
+                <div class="card-right-actions">
+                  <button type="button" class="compare-toggle-btn ${isCompared ? "is-selected" : ""}" data-action="compare">
+                    ${isCompared ? "Dipilih" : "Bandingkan"}
+                  </button>
+                  <button type="button" class="detail-open-btn" data-action="detail">Detail</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    els.cardsGrid.innerHTML = html;
+  }
+
+  function renderPagination() {
+    const total = state.filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+    if (total <= PAGE_SIZE) {
+      els.paginationTop.innerHTML = "";
+      els.paginationBottom.innerHTML = "";
+      return;
+    }
+
+    const curr = state.page;
+    const pages = new Set([1, totalPages, curr - 1, curr, curr + 1]);
+    const sortedPages = Array.from(pages)
+      .filter((p) => p >= 1 && p <= totalPages)
+      .sort((a, b) => a - b);
+
+    let out = `<button type="button" class="page-btn" data-page="${curr - 1}" ${curr === 1 ? "disabled" : ""} aria-label="Halaman sebelumnya">‹</button>`;
+    let prev = 0;
+    for (const p of sortedPages) {
+      if (prev && p - prev > 1) {
+        out += `<span style="color:var(--ink-muted);padding:0 4px;">…</span>`;
+      }
+      out += `<button type="button" class="page-btn ${p === curr ? "is-current" : ""}" data-page="${p}">${p}</button>`;
+      prev = p;
+    }
+    out += `<button type="button" class="page-btn" data-page="${curr + 1}" ${curr === totalPages ? "disabled" : ""} aria-label="Halaman berikutnya">›</button>`;
+
+    els.paginationTop.innerHTML = out;
+    els.paginationBottom.innerHTML = out;
+  }
+
+  function toggleCompare(id) {
+    const idx = state.compareIds.indexOf(id);
+    if (idx >= 0) {
+      state.compareIds.splice(idx, 1);
+    } else {
+      if (state.compareIds.length >= MAX_COMPARE) {
+        state.compareIds.shift();
+      }
+      state.compareIds.push(id);
+    }
+    updateCompareDock();
+    renderCards();
+  }
+
+  function updateCompareDock() {
+    const count = state.compareIds.length;
+    els.compareDock.hidden = count === 0;
+    els.compareDockLabel.textContent = `${count}/${MAX_COMPARE} formasi dipilih`;
+    els.openCompareBtn.disabled = count < 2;
+  }
+
+  function openCompareModal() {
+    const items = state.compareIds.map((id) => state.byId.get(id)).filter(Boolean);
+    if (items.length < 2) return;
+
+    const rows = [
+      { label: "Seleksi", fn: (x) => x.nama_event || "—" },
+      { label: "Pengadaan", fn: (x) => `${x.jenis_pengadaan || "—"} · ${x.jenis_formasi || "—"}` },
+      { label: "Lokasi", fn: (x) => x.lokasi_formasi || "—" },
+      { label: "Kebutuhan", fn: (x) => `${formatNumber(x.jumlah)} formasi` },
+      { label: "Penghasilan", fn: (x) => formatSalaryRange(x.penghasilan_min, x.penghasilan_max) },
+      { label: "Batas Usia", fn: (x) => (x.usia_min || x.usia_max ? `${x.usia_min ?? "?"} – ${x.usia_max ?? "?"} th` : "—") },
+      { label: "Pendidikan", fn: (x) => (x._eduTokens.length > 3 ? `${x._eduTokens.slice(0, 3).join(" · ")} (+${x._eduTokens.length - 3} lainnya)` : x.nama_pendidikan || x.group_pendidikan || "Sesuai persyaratan") },
+      { label: "Wajib STR", fn: (x) => (x.is_butuh_str ? "Ya" : "Tidak") },
+      { label: "Persyaratan", fn: (x) => `${(x.persyaratan_ids || []).length} butir` },
+    ];
+
+    const thead = `<tr><th>Kriteria</th>${items
+      .map(
+        (x) =>
+          `<td><p class="compare-col-agency">${escapeHtml(x.instansi || "—")}</p><p class="compare-col-title">${escapeHtml(x.nama_jabatan || "—")}</p></td>`
+      )
+      .join("")}</tr>`;
+
+    const tbody = rows
+      .map(
+        (r) =>
+          `<tr><th>${escapeHtml(r.label)}</th>${items
+            .map((x) => `<td>${escapeHtml(r.fn(x))}</td>`)
+            .join("")}</tr>`
+      )
+      .join("");
+
+    els.compareTableWrap.innerHTML = `<table class="compare-table"><thead>${thead}</thead><tbody>${tbody}</tbody></table>`;
+    els.compareModal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeCompareModal() {
+    els.compareModal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  function openModal(id) {
+    const item = state.byId.get(id);
+    if (!item) return;
+
+    state.activeModalId = id;
+    syncUrlFromState();
+    els.modalEvent.textContent = item.nama_event || "Seleksi CASN 2026";
+    els.modalTitle.textContent = item.nama_jabatan || "Detail Formasi";
+    els.modalAgency.textContent = `${item.instansi || "—"} · ${item.lokasi_formasi || "—"}`;
+
+    const specs = [
+      { label: "Jenis Pengadaan", value: item.jenis_pengadaan || "—" },
+      { label: "Jenis Formasi", value: item.jenis_formasi || "—" },
+      { label: "Jumlah Kebutuhan", value: `${formatNumber(item.jumlah)} formasi` },
+      { label: "Kode Jabatan", value: item.jabatan_kode || "—" },
+      { label: "Pendidikan", value: item._eduTokens.length > 4 ? `${item._eduTokens.slice(0, 4).join(" · ")} (+${item._eduTokens.length - 4} jurusan lainnya)` : (item.nama_pendidikan || item.group_pendidikan || "Sesuai persyaratan"), fullList: item._eduTokens.length > 4 ? item._eduTokens : null },
+      { label: "Batas Usia", value: item.usia_min || item.usia_max ? `${item.usia_min ?? "?"} – ${item.usia_max ?? "?"} tahun` : "—" },
+      { label: "Rentang Penghasilan", value: formatSalaryRange(item.penghasilan_min, item.penghasilan_max) },
+      { label: "Butuh STR", value: item.is_butuh_str ? "Ya" : "Tidak / Tidak ada keterangan" },
+    ];
+
+    els.modalSpecs.innerHTML = specs
+      .map(
+        (s) => `
+        <div class="spec-box">
+          <span class="spec-label">${escapeHtml(s.label)}</span>
+          <span class="spec-val">${escapeHtml(s.value)}</span>
+          ${
+            s.fullList
+              ? `<details class="edu-details"><summary>Lihat semua ${s.fullList.length} jurusan</summary><p class="edu-details-list">${escapeHtml(s.fullList.join(" · "))}</p></details>`
+              : ""
+          }
+        </div>
+      `
+      )
+      .join("");
+
+    if (item.jobdesc) {
+      els.modalJobdescBlock.hidden = false;
+      els.modalJobdesc.textContent = item.jobdesc;
+    } else {
+      els.modalJobdescBlock.hidden = true;
+    }
+
+    renderModalChecklist(id, item.persyaratan_ids || []);
+
+    const entry = getFlagEntry(id);
+    els.modalNoteInput.value = entry.note || "";
+    syncModalFlagButtons(id);
+
+    els.modal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function renderModalChecklist(formasiId, reqIds) {
+    if (reqIds.length === 0) {
+      els.modalReqProgress.textContent = "0/0";
+      els.modalRequirements.innerHTML = "<li>Tidak ada rincian persyaratan tambahan pada API.</li>";
+      return;
+    }
+
+    const checkedSet = new Set(Array.isArray(state.checklists[formasiId]) ? state.checklists[formasiId] : []);
+    let doneCount = 0;
+
+    els.modalRequirements.innerHTML = reqIds
+      .map((rid) => {
+        const req = state.persyaratanDict[rid];
+        if (!req) return "";
+        const isChecked = checkedSet.has(rid);
+        if (isChecked) doneCount++;
+        return `
+          <li>
+            <label class="req-check-item ${isChecked ? "is-checked" : ""}">
+              <input type="checkbox" data-req-id="${escapeHtml(rid)}" ${isChecked ? "checked" : ""} />
+              <span>${escapeHtml(req.nama)}</span>
+            </label>
+          </li>
+        `;
+      })
+      .join("");
+
+    els.modalReqProgress.textContent = `${doneCount}/${reqIds.length} siap`;
+  }
+
+  function toggleRequirementCheck(formasiId, reqId, checked) {
+    const curr = new Set(Array.isArray(state.checklists[formasiId]) ? state.checklists[formasiId] : []);
+    if (checked) curr.add(reqId);
+    else curr.delete(reqId);
+
+    if (curr.size === 0) {
+      delete state.checklists[formasiId];
+    } else {
+      state.checklists[formasiId] = Array.from(curr);
+    }
+    writeJsonStorage(CHECKLIST_STORAGE_KEY, state.checklists);
+
+    const item = state.byId.get(formasiId);
+    if (item) {
+      renderModalChecklist(formasiId, item.persyaratan_ids || []);
+    }
+  }
+
+  function syncModalFlagButtons(id) {
+    const flag = getFlagEntry(id).flag || "";
+    els.modal.querySelectorAll("[data-modal-flag]").forEach((btn) => {
+      const val = btn.getAttribute("data-modal-flag");
+      btn.classList.toggle("is-selected", val !== "" && val === flag);
+    });
+  }
+
+  function closeModal() {
+    els.modal.hidden = true;
+    state.activeModalId = null;
+    syncUrlFromState();
+    document.body.style.overflow = "";
+  }
+
+  function copyTextWithFeedback(btn, text, defaultLabel) {
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = "Tersalin!";
+      setTimeout(() => {
+        btn.textContent = defaultLabel;
+      }, 1500);
+    }).catch(() => {});
+  }
+
+  function exportFlagged(format) {
+    const stamp = new Date().toISOString().slice(0, 10);
+
+    if (format === "json") {
+      const backup = {
+        version: 1,
+        exported_at: new Date().toISOString(),
+        flags: state.flags,
+        checklists: state.checklists,
+        profile: { edu: state.edu, age: state.age },
+      };
+      downloadFile(
+        `sscasn-backup-${stamp}.json`,
+        JSON.stringify(backup, null, 2),
+        "application/json;charset=utf-8"
+      );
+      return;
+    }
+
+    const flaggedItems = state.raw
+      .filter((item) => {
+        const entry = state.flags[item.id];
+        return entry && (entry.flag || entry.note);
+      })
+      .map((item) => {
+        const entry = state.flags[item.id];
+        return {
+          flag: entry.flag || "",
+          catatan: entry.note || "",
+          id: item.id,
+          nama_event: item.nama_event,
+          instansi: item.instansi,
+          nama_jabatan: item.nama_jabatan,
+          lokasi_formasi: item.lokasi_formasi,
+          jenis_pengadaan: item.jenis_pengadaan,
+          jenis_formasi: item.jenis_formasi,
+          jumlah: item.jumlah,
+          nama_pendidikan: item.nama_pendidikan,
+          penghasilan_min: item.penghasilan_min,
+          penghasilan_max: item.penghasilan_max,
+        };
+      });
+
+    if (flaggedItems.length === 0) {
+      alert("Belum ada formasi yang ditandai atau diberi catatan untuk diekspor.");
+      return;
+    }
+
+    const headers = Object.keys(flaggedItems[0]);
+    const csvRows = [
+      headers.join(","),
+      ...flaggedItems.map((row) =>
+        headers.map((h) => `"${String(row[h] ?? "").replace(/"/g, '""')}"`).join(",")
+      ),
+    ];
+    downloadFile(
+      `sscasn-flagged-${stamp}.csv`,
+      "\uFEFF" + csvRows.join("\r\n"),
+      "text/csv;charset=utf-8"
+    );
+  }
+
+  function importBackupFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          throw new Error("Format backup tidak valid.");
+        }
+
+        const allowedFlags = new Set(["", "priority", "target", "ignored"]);
+        if (parsed.flags && typeof parsed.flags === "object" && !Array.isArray(parsed.flags)) {
+          for (const [k, v] of Object.entries(parsed.flags)) {
+            if (k === "__proto__" || k === "constructor" || !v || typeof v !== "object") continue;
+            const flagVal = allowedFlags.has(v.flag) ? v.flag : "";
+            const noteVal = typeof v.note === "string" ? v.note : "";
+            if (flagVal || noteVal.trim()) {
+              state.flags[k] = { flag: flagVal, note: noteVal };
+            }
+          }
+          writeJsonStorage(FLAGS_STORAGE_KEY, state.flags);
+        }
+
+        if (parsed.checklists && typeof parsed.checklists === "object" && !Array.isArray(parsed.checklists)) {
+          for (const [k, v] of Object.entries(parsed.checklists)) {
+            if (k === "__proto__" || k === "constructor" || !Array.isArray(v)) continue;
+            state.checklists[k] = v.filter((x) => typeof x === "string");
+          }
+          writeJsonStorage(CHECKLIST_STORAGE_KEY, state.checklists);
+        }
+
+        updateFlagCounts();
+        applyFiltersAndRender(false);
+        alert("Backup berhasil dipulihkan.");
+      } catch {
+        alert("File JSON tidak valid atau rusak.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function resetAllFilters() {
+    state.search = "";
+    state.sort = "default";
+    state.event = "";
+    state.pengadaan = "";
+    state.formasi = "";
+    state.instansi = "";
+    state.edu = "";
+    state.age = "";
+    state.hasSalary = false;
+    state.highSalaryOnly = false;
+    state.bigQuotaOnly = false;
+    state.noStrOnly = false;
+    state.disabilitasOnly = false;
+    state.hideIgnored = true;
+    state.flagTab = "all";
+
+    els.searchInput.value = "";
+    els.clearSearchBtn.hidden = true;
+    els.sortSelect.value = "default";
+    els.filterEvent.value = "";
+    els.filterPengadaan.value = "";
+    els.filterFormasi.value = "";
+    els.filterInstansi.value = "";
+    els.filterEdu.value = "";
+    els.profileAge.value = "";
+    els.filterHasSalary.checked = false;
+    els.presetHighSalary.checked = false;
+    els.presetBigQuota.checked = false;
+    els.presetNoStr.checked = false;
+    els.filterDisabilitas.checked = false;
+    els.filterHideIgnored.checked = true;
+
+    saveProfilePrefs();
+    syncFlagTabButtons();
+    applyFiltersAndRender(true);
+  }
+
+  function syncFlagTabButtons() {
+    document.querySelectorAll("[data-flag-tab]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.getAttribute("data-flag-tab") === state.flagTab);
+    });
+  }
+
+  function bindEvents() {
+    let debounceTimer = null;
+    els.searchInput.addEventListener("input", (e) => {
+      const val = e.target.value;
+      els.clearSearchBtn.hidden = val.length === 0;
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        state.search = val;
+        applyFiltersAndRender(true);
+      }, 160);
+    });
+
+    els.clearSearchBtn.addEventListener("click", () => {
+      els.searchInput.value = "";
+      els.clearSearchBtn.hidden = true;
+      state.search = "";
+      applyFiltersAndRender(true);
+      els.searchInput.focus();
+    });
+
+    els.sortSelect.addEventListener("change", (e) => {
+      state.sort = e.target.value;
+      applyFiltersAndRender(true);
+    });
+
+    els.filterEvent.addEventListener("change", (e) => {
+      state.event = e.target.value;
+      applyFiltersAndRender(true);
+    });
+
+    els.filterPengadaan.addEventListener("change", (e) => {
+      state.pengadaan = e.target.value;
+      applyFiltersAndRender(true);
+    });
+
+    els.filterFormasi.addEventListener("change", (e) => {
+      state.formasi = e.target.value;
+      applyFiltersAndRender(true);
+    });
+
+    els.filterInstansi.addEventListener("change", (e) => {
+      state.instansi = e.target.value;
+      applyFiltersAndRender(true);
+    });
+
+    let eduTimer = null;
+    els.filterEdu.addEventListener("input", (e) => {
+      clearTimeout(eduTimer);
+      eduTimer = setTimeout(() => {
+        state.edu = e.target.value;
+        saveProfilePrefs();
+        applyFiltersAndRender(true);
+      }, 160);
+    });
+
+    els.profileAge.addEventListener("input", (e) => {
+      state.age = e.target.value;
+      saveProfilePrefs();
+      applyFiltersAndRender(true);
+    });
+
+    els.filterHasSalary.addEventListener("change", (e) => {
+      state.hasSalary = e.target.checked;
+      applyFiltersAndRender(true);
+    });
+
+    els.presetHighSalary.addEventListener("change", (e) => {
+      state.highSalaryOnly = e.target.checked;
+      applyFiltersAndRender(true);
+    });
+
+    els.presetBigQuota.addEventListener("change", (e) => {
+      state.bigQuotaOnly = e.target.checked;
+      applyFiltersAndRender(true);
+    });
+
+    els.presetNoStr.addEventListener("change", (e) => {
+      state.noStrOnly = e.target.checked;
+      applyFiltersAndRender(true);
+    });
+
+    els.filterDisabilitas.addEventListener("change", (e) => {
+      state.disabilitasOnly = e.target.checked;
+      applyFiltersAndRender(true);
+    });
+
+    els.filterHideIgnored.addEventListener("change", (e) => {
+      state.hideIgnored = e.target.checked;
+      applyFiltersAndRender(true);
+    });
+
+    document.querySelectorAll("[data-flag-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.flagTab = btn.getAttribute("data-flag-tab") || "all";
+        syncFlagTabButtons();
+        closeMobileDrawer();
+        applyFiltersAndRender(true);
+      });
+    });
+
+    els.copyFilterLinkBtn.addEventListener("click", () => {
+      copyTextWithFeedback(els.copyFilterLinkBtn, window.location.href, "Salin Link Filter");
+    });
+
+    els.resetFiltersBtn.addEventListener("click", resetAllFilters);
+    els.emptyResetBtn.addEventListener("click", resetAllFilters);
+    els.exportCsvBtn.addEventListener("click", () => exportFlagged("csv"));
+    els.exportJsonBtn.addEventListener("click", () => exportFlagged("json"));
+
+    els.importJsonBtn.addEventListener("click", () => els.importJsonInput.click());
+    els.importJsonInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (file) importBackupFile(file);
+      e.target.value = "";
+    });
+
+    els.cardsGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const card = e.target.closest("[data-id]");
+      if (!card) return;
+      const id = card.getAttribute("data-id");
+      const action = btn.getAttribute("data-action");
+
+      if (action === "flag") {
+        setFlag(id, btn.getAttribute("data-flag") || "");
+      } else if (action === "compare") {
+        toggleCompare(id);
+      } else if (action === "detail") {
+        openModal(id);
+      }
+    });
+
+    const handlePageClick = (e) => {
+      const btn = e.target.closest("[data-page]");
+      if (!btn || btn.disabled) return;
+      const nextPage = Number(btn.getAttribute("data-page"));
+      if (!Number.isFinite(nextPage)) return;
+      state.page = nextPage;
+      renderCards();
+      renderPagination();
+      window.scrollTo({ top: 240, behavior: "smooth" });
+    };
+
+    els.paginationTop.addEventListener("click", handlePageClick);
+    els.paginationBottom.addEventListener("click", handlePageClick);
+
+    els.modalCloseBtn.addEventListener("click", closeModal);
+    els.modal.addEventListener("click", (e) => {
+      if (e.target === els.modal) closeModal();
+    });
+
+    els.modal.querySelectorAll("[data-modal-flag]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!state.activeModalId) return;
+        setModalFlagExplicit(state.activeModalId, btn.getAttribute("data-modal-flag") || "");
+      });
+    });
+
+    els.modalNoteInput.addEventListener("input", (e) => {
+      if (!state.activeModalId) return;
+      setNote(state.activeModalId, e.target.value);
+    });
+
+    els.modalRequirements.addEventListener("change", (e) => {
+      const cb = e.target.closest("input[data-req-id]");
+      if (!cb || !state.activeModalId) return;
+      toggleRequirementCheck(state.activeModalId, cb.getAttribute("data-req-id"), cb.checked);
+    });
+
+    els.modalCopyLinkBtn.addEventListener("click", () => {
+      copyTextWithFeedback(els.modalCopyLinkBtn, window.location.href, "Salin Tautan Formasi");
+    });
+
+    els.openCompareBtn.addEventListener("click", openCompareModal);
+    els.clearCompareBtn.addEventListener("click", () => {
+      state.compareIds = [];
+      updateCompareDock();
+      renderCards();
+    });
+    els.compareCloseBtn.addEventListener("click", closeCompareModal);
+    els.compareModal.addEventListener("click", (e) => {
+      if (e.target === els.compareModal) closeCompareModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!els.modal.hidden) closeModal();
+        if (!els.compareModal.hidden) closeCompareModal();
+      }
+    });
+
+    els.themeToggle.addEventListener("click", toggleTheme);
+
+    els.mobileMenuBtn.addEventListener("click", () => {
+      const isOpen = els.mobileDrawer.classList.toggle("is-open");
+      els.mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+      els.mobileDrawer.setAttribute("aria-hidden", String(!isOpen));
+    });
+  }
+
+  function closeMobileDrawer() {
+    els.mobileDrawer.classList.remove("is-open");
+    els.mobileMenuBtn.setAttribute("aria-expanded", "false");
+    els.mobileDrawer.setAttribute("aria-hidden", "true");
+  }
+
+  function setupScrollReveal() {
+    const targets = document.querySelectorAll(".reveal-on-scroll");
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.08 }
+    );
+
+    targets.forEach((el) => observer.observe(el));
+  }
+
+  async function loadDataset() {
+    els.resultsSummary.textContent = "Memuat 8.400+ data formasi...";
+
+    let payload = window.SSCASN_FORMASI;
+    if (!payload) {
+      const res = await fetch("data/formasi.json");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      payload = await res.json();
+    }
+
+    state.persyaratanDict = payload.persyaratan_dict || {};
+    state.raw = (payload.data || []).map((item) => {
+      const eduTokens = (item.nama_pendidikan || "")
+        .split("|")
+        .map((s) => s.trim().toUpperCase())
+        .filter(Boolean);
+
+      const enriched = {
+        ...item,
+        _eduTokens: eduTokens,
+        _searchText: [
+          item.nama_jabatan,
+          item.instansi,
+          item.lokasi_formasi,
+          item.nama_pendidikan,
+          item.group_pendidikan,
+          item.jabatan_kode,
+          item.jenis_pengadaan,
+          item.jenis_formasi,
+          item.nama_event,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase(),
+      };
+      state.byId.set(item.id, enriched);
+      return enriched;
+    });
+
+    if (payload.collected_at) {
+      const dt = new Date(payload.collected_at);
+      els.statCollectedAt.textContent = `Diperbarui ${dt.toLocaleString("id-ID", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      })}`;
+    } else {
+      els.statCollectedAt.textContent = "Data lokal siap digunakan";
+    }
+
+    populateFacets();
+    const deepLinkId = restoreProfileAndUrl();
+    updateFlagCounts();
+    updateCompareDock();
+    applyFiltersAndRender(true);
+
+    if (deepLinkId && state.byId.has(deepLinkId)) {
+      openModal(deepLinkId);
+    }
+  }
+
+  initTheme();
+  bindEvents();
+  setupScrollReveal();
+  loadDataset().catch((err) => {
+    console.error("Gagal memuat dataset formasi:", err);
+    els.resultsSummary.textContent = "Gagal memuat data/formasi.js atau data/formasi.json.";
+    els.statCollectedAt.textContent = "Data belum tersedia";
+  });
+})();

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daftar Formasi SSCASN 2026 — Eksplorasi &amp; Seleksi</title>
+  <meta
+    name="description"
+    content="Telusuri, saring berdasarkan pendidikan dan usia, bandingkan hingga 3 formasi, dan tandai pilihan CPNS/PPPK SSCASN 2026 secara lokal."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Daftar Formasi SSCASN 2026 — Eksplorasi &amp; Seleksi" />
+  <meta
+    property="og:description"
+    content="Cari, sortir, cocokkan pendidikan, bandingkan, dan tandai 8.400+ formasi CPNS &amp; PPPK SSCASN 2026."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fixed subtle paper-grain overlay (pointer-events: none, never on scrolling containers) -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Detached Fluid Island Navigation -->
+  <header class="island-header" role="banner">
+    <div class="island-inner">
+      <a href="#top" class="brand-mark">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-text">SSCASN 2026</span>
+      </a>
+
+      <nav class="island-nav" aria-label="Tampilan Flag">
+        <button type="button" class="nav-pill is-active" data-flag-tab="all">
+          Semua <span class="pill-count" id="count-all">0</span>
+        </button>
+        <button type="button" class="nav-pill" data-flag-tab="flagged">
+          Ditandai <span class="pill-count" id="count-flagged">0</span>
+        </button>
+        <button type="button" class="nav-pill" data-flag-tab="priority">
+          Prioritas <span class="pill-count" id="count-priority">0</span>
+        </button>
+        <button type="button" class="nav-pill" data-flag-tab="target">
+          Target <span class="pill-count" id="count-target">0</span>
+        </button>
+        <button type="button" class="nav-pill" data-flag-tab="ignored">
+          Diabaikan <span class="pill-count" id="count-ignored">0</span>
+        </button>
+      </nav>
+
+      <div class="island-actions">
+        <button
+          type="button"
+          id="theme-toggle"
+          class="icon-btn"
+          aria-label="Ubah tema terang atau gelap"
+          title="Ubah tema"
+        >
+          <svg class="icon-svg icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="icon-svg icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          class="hamburger-btn"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="Buka menu navigasi"
+        >
+          <span class="ham-line ham-line-1"></span>
+          <span class="ham-line ham-line-2"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Fullscreen Glass Overlay -->
+  <div id="mobile-drawer" class="mobile-overlay" aria-hidden="true">
+    <div class="mobile-overlay-content">
+      <p class="mobile-overlay-label">Filter Tampilan</p>
+      <button type="button" class="mobile-nav-link is-active" data-flag-tab="all">Semua Formasi</button>
+      <button type="button" class="mobile-nav-link" data-flag-tab="flagged">Semua Ditandai</button>
+      <button type="button" class="mobile-nav-link" data-flag-tab="priority">Prioritas Utama</button>
+      <button type="button" class="mobile-nav-link" data-flag-tab="target">Target Lamaran</button>
+      <button type="button" class="mobile-nav-link" data-flag-tab="ignored">Diabaikan</button>
+    </div>
+  </div>
+
+  <main id="top" class="page-shell">
+    <!-- Editorial Hero Section -->
+    <section class="hero-section reveal-on-scroll">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker">Arsip Terstruktur · Portal BKN</p>
+          <h1 class="hero-title">
+            Daftar Formasi <em>Aparatur Sipil Negara</em> 2026
+          </h1>
+          <p class="hero-lead">
+            Telusuri, saring, urutkan, dan tandai ribuan formasi CPNS dan PPPK secara lokal dengan pencarian instan serta penyimpanan catatan pribadi.
+          </p>
+        </div>
+
+        <div class="bezel-shell hero-stats-shell">
+          <div class="bezel-core hero-stats-core">
+            <div class="stat-row">
+              <div class="stat-item">
+                <span class="stat-label">Total Formasi</span>
+                <strong class="stat-value" id="stat-total-records">—</strong>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Total Kebutuhan</span>
+                <strong class="stat-value" id="stat-total-quota">—</strong>
+              </div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-row">
+              <div class="stat-item">
+                <span class="stat-label">Instansi</span>
+                <strong class="stat-value" id="stat-total-agencies">—</strong>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Ditampilkan</span>
+                <strong class="stat-value accent-text" id="stat-filtered-count">—</strong>
+              </div>
+            </div>
+            <p class="stat-meta" id="stat-collected-at">Memuat data formasi...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search, Facet & Sort Control Panel (Double-Bezel) -->
+    <section class="controls-section reveal-on-scroll" aria-label="Pencarian, Penyaringan, dan Pengurutan">
+      <div class="bezel-shell controls-shell">
+        <div class="bezel-core controls-core">
+          <div class="search-sort-row">
+            <div class="search-field-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M20 20l-3.5-3.5"></path>
+              </svg>
+              <input
+                type="search"
+                id="search-input"
+                class="search-input"
+                placeholder="Cari nama jabatan, instansi, lokasi, pendidikan, atau kode..."
+                autocomplete="off"
+              />
+              <button type="button" id="clear-search-btn" class="clear-search-btn" hidden aria-label="Hapus kata kunci">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true">
+                  <path d="M18 6L6 18M6 6l12 12"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div class="sort-wrap">
+              <label for="sort-select" class="field-label">Urutkan</label>
+              <select id="sort-select" class="select-control">
+                <option value="default">Urutan Bawaan</option>
+                <option value="quota-desc">Kebutuhan Terbanyak</option>
+                <option value="quota-asc">Kebutuhan Tersedikit</option>
+                <option value="jabatan-asc">Nama Jabatan (A–Z)</option>
+                <option value="jabatan-desc">Nama Jabatan (Z–A)</option>
+                <option value="instansi-asc">Instansi (A–Z)</option>
+                <option value="lokasi-asc">Lokasi Formasi (A–Z)</option>
+                <option value="salary-desc">Penghasilan Tertinggi</option>
+                <option value="flag-first">Ditandai Lebih Dulu</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="facets-grid">
+            <div class="facet-group">
+              <label for="filter-event" class="field-label">Seleksi / Event</label>
+              <select id="filter-event" class="select-control">
+                <option value="">Semua Seleksi</option>
+              </select>
+            </div>
+
+            <div class="facet-group">
+              <label for="filter-pengadaan" class="field-label">Jenis Pengadaan</label>
+              <select id="filter-pengadaan" class="select-control">
+                <option value="">Semua Pengadaan</option>
+              </select>
+            </div>
+
+            <div class="facet-group">
+              <label for="filter-formasi" class="field-label">Jenis Formasi</label>
+              <select id="filter-formasi" class="select-control">
+                <option value="">Semua Formasi</option>
+              </select>
+            </div>
+
+            <div class="facet-group">
+              <label for="filter-instansi" class="field-label">Instansi</label>
+              <select id="filter-instansi" class="select-control">
+                <option value="">Semua Instansi</option>
+              </select>
+            </div>
+
+            <div class="facet-group">
+              <label for="filter-edu" class="field-label">Pendidikan / Jurusan</label>
+              <input
+                type="search"
+                id="filter-edu"
+                class="select-control input-control"
+                list="edu-options"
+                placeholder="Ketik jurusan (mis. S-1 INFORMATIKA)"
+                autocomplete="off"
+              />
+              <datalist id="edu-options"></datalist>
+            </div>
+
+            <div class="facet-group">
+              <label for="profile-age" class="field-label">Usia Anda (Tahun)</label>
+              <input
+                type="number"
+                id="profile-age"
+                class="select-control input-control"
+                min="17"
+                max="65"
+                placeholder="Contoh: 27"
+              />
+            </div>
+          </div>
+
+          <div class="controls-footer">
+            <div class="quick-toggles">
+              <label class="toggle-chip">
+                <input type="checkbox" id="filter-has-salary" />
+                <span>Cantumkan Penghasilan</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="preset-high-salary" />
+                <span>Penghasilan ≥ Rp 8 Jt</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="preset-big-quota" />
+                <span>Kuota ≥ 10</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="preset-no-str" />
+                <span>Tanpa Wajib STR</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="filter-disabilitas" />
+                <span>Khusus Disabilitas</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="filter-hide-ignored" checked />
+                <span>Sembunyikan yang Diabaikan</span>
+              </label>
+            </div>
+
+            <div class="action-buttons">
+              <button type="button" id="copy-filter-link-btn" class="btn-secondary">
+                Salin Link Filter
+              </button>
+              <button type="button" id="reset-filters-btn" class="btn-secondary">
+                Reset Filter
+              </button>
+              <div class="export-group">
+                <button type="button" id="export-csv-btn" class="btn-primary group">
+                  <span>Export Flag (CSV)</span>
+                  <span class="btn-circle" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M7 17L17 7M9 7h8v8"></path>
+                    </svg>
+                  </span>
+                </button>
+                <button type="button" id="export-json-btn" class="btn-secondary" title="Unduh backup flag, catatan, dan checklist sebagai JSON">
+                  Backup JSON
+                </button>
+                <button type="button" id="import-json-btn" class="btn-secondary" title="Pulihkan backup JSON dari perangkat lain">
+                  Import JSON
+                </button>
+                <input type="file" id="import-json-input" accept="application/json,.json" hidden />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Header & Pagination Top -->
+    <section class="results-section" aria-live="polite">
+      <div class="results-toolbar">
+        <p id="results-summary" class="results-summary">Menyiapkan data...</p>
+        <div class="pagination-controls" id="pagination-top"></div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="cards-grid" class="cards-grid"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="bezel-shell empty-shell" hidden>
+        <div class="bezel-core empty-core">
+          <h2 class="empty-title">Tidak ada formasi yang cocok</h2>
+          <p class="empty-desc">
+            Ubah kata kunci pencarian, longgarkan filter instansi atau jenis formasi, atau periksa tab status flag Anda.
+          </p>
+          <button type="button" id="empty-reset-btn" class="btn-primary group">
+            <span>Tampilkan Semua Formasi</span>
+            <span class="btn-circle" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 17L17 7M9 7h8v8"></path>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="results-toolbar bottom-toolbar">
+        <div class="pagination-controls" id="pagination-bottom"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      Alat bantu eksplorasi independen · Sumber data: <a href="https://sscasn.bkn.go.id/daftar-formasi/" target="_blank" rel="noopener noreferrer">sscasn.bkn.go.id/daftar-formasi</a> · Selalu verifikasi persyaratan final di portal resmi BKN sebelum mendaftar. Flag, catatan, &amp; checklist tersimpan lokal di peramban Anda.
+    </p>
+  </footer>
+
+  <!-- Floating Comparison Dock -->
+  <div id="compare-dock" class="compare-dock" hidden>
+    <div class="compare-dock-inner">
+      <span id="compare-dock-label" class="compare-dock-label">0/3 dipilih</span>
+      <button type="button" id="open-compare-btn" class="btn-primary group">
+        <span>Bandingkan</span>
+        <span class="btn-circle" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17L17 7M9 7h8v8"></path>
+          </svg>
+        </span>
+      </button>
+      <button type="button" id="clear-compare-btn" class="btn-secondary">Bersihkan</button>
+    </div>
+  </div>
+
+  <!-- Side-by-Side Comparison Modal -->
+  <div id="compare-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="compare-modal-title">
+    <div class="bezel-shell modal-shell modal-shell-wide">
+      <div class="bezel-core modal-core">
+        <div class="modal-header">
+          <div>
+            <p class="modal-eyebrow">Perbandingan Formasi</p>
+            <h2 class="modal-title" id="compare-modal-title">Bandingkan Pilihan</h2>
+          </div>
+          <button type="button" id="compare-close-btn" class="icon-btn" aria-label="Tutup perbandingan">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div id="compare-table-wrap" class="compare-table-wrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail & Flagging Modal -->
+  <div id="detail-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bezel-shell modal-shell">
+      <div class="bezel-core modal-core">
+        <div class="modal-header">
+          <div>
+            <p class="modal-eyebrow" id="modal-event">—</p>
+            <h2 class="modal-title" id="modal-title">—</h2>
+            <p class="modal-subtitle" id="modal-agency">—</p>
+          </div>
+          <button type="button" id="modal-close-btn" class="icon-btn" aria-label="Tutup detail">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Flagging Bar inside Modal -->
+          <div class="modal-flag-panel">
+            <div class="flag-buttons-row" role="group" aria-label="Tandai formasi ini">
+              <button type="button" class="flag-choice" data-modal-flag="priority">Prioritas</button>
+              <button type="button" class="flag-choice" data-modal-flag="target">Target</button>
+              <button type="button" class="flag-choice" data-modal-flag="ignored">Abaikan</button>
+              <button type="button" class="flag-choice flag-clear" data-modal-flag="">Hapus Flag</button>
+            </div>
+            <div class="note-wrap">
+              <label for="modal-note-input" class="field-label">Catatan Pribadi</label>
+              <textarea
+                id="modal-note-input"
+                class="note-input"
+                rows="2"
+                placeholder="Tulis catatan singkat (misal: berkas STR, tenggat, pertimbangan lokasi)..."
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="detail-specs-grid" id="modal-specs"></div>
+
+          <div class="detail-block" id="modal-jobdesc-block" hidden>
+            <h3 class="detail-heading">Uraian Tugas</h3>
+            <p class="detail-text" id="modal-jobdesc"></p>
+          </div>
+
+          <div class="detail-block">
+            <div class="req-header-row">
+              <h3 class="detail-heading">Checklist Berkas &amp; Persyaratan</h3>
+              <span id="modal-req-progress" class="req-progress">0/0 siap</span>
+            </div>
+            <ul class="req-list req-checklist" id="modal-requirements"></ul>
+          </div>
+        </div>
+
+        <div class="modal-footer modal-footer-split">
+          <button type="button" id="modal-copy-link-btn" class="btn-secondary">
+            Salin Tautan Formasi
+          </button>
+          <a
+            id="modal-sscasn-link"
+            href="https://sscasn.bkn.go.id/daftar-formasi/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-primary group"
+          >
+            <span>Buka Portal SSCASN</span>
+            <span class="btn-circle" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 17L17 7M9 7h8v8"></path>
+              </svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Use async JSON fetch over HTTP/HTTPS; preload formasi.js only for file:// -->
+  <script>
+    if (window.location.protocol === "file:") {
+      document.write('<script src="data/formasi.js"><\/script>');
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
