@@ -3,69 +3,69 @@
    ========================================================================== */
 
 :root {
-  --bg: #F8F7F4;
+  --bg: #F8FAFC;
   --surface: #FFFFFF;
-  --surface-muted: #F3F1EC;
-  --bezel-bg: rgba(20, 20, 19, 0.04);
-  --bezel-ring: rgba(20, 20, 19, 0.07);
-  --core-shadow: 0 1px 2px rgba(20, 20, 19, 0.04), 0 12px 32px -12px rgba(20, 20, 19, 0.08);
+  --surface-muted: #EFF3F8;
+  --bezel-bg: rgba(15, 23, 42, 0.04);
+  --bezel-ring: rgba(15, 23, 42, 0.08);
+  --core-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -12px rgba(15, 23, 42, 0.08);
   --core-inset: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 
-  --ink: #141413;
-  --ink-secondary: #57534E;
-  --ink-muted: #78716C;
+  --ink: #0F172A;
+  --ink-secondary: #334155;
+  --ink-muted: #64748B;
 
-  --accent: #0F5132;
-  --accent-soft: rgba(15, 81, 50, 0.09);
+  --accent: #0369A1;
+  --accent-soft: rgba(3, 105, 161, 0.1);
   --accent-ink: #FFFFFF;
 
   --flag-priority: #B45309;
   --flag-priority-bg: rgba(180, 83, 9, 0.1);
-  --flag-target: #0F5132;
-  --flag-target-bg: rgba(15, 81, 50, 0.1);
-  --flag-ignored: #57534E;
-  --flag-ignored-bg: rgba(87, 83, 78, 0.12);
+  --flag-target: #0369A1;
+  --flag-target-bg: rgba(3, 105, 161, 0.1);
+  --flag-ignored: #475569;
+  --flag-ignored-bg: rgba(71, 85, 105, 0.12);
 
-  --island-bg: rgba(255, 255, 255, 0.82);
-  --island-ring: rgba(20, 20, 19, 0.08);
-  --modal-backdrop: rgba(20, 20, 19, 0.45);
+  --island-bg: rgba(255, 255, 255, 0.84);
+  --island-ring: rgba(15, 23, 42, 0.09);
+  --modal-backdrop: rgba(15, 23, 42, 0.45);
 
   --radius-outer: 28px;
   --radius-inner: 22px;
   --ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 [data-theme="dark"] {
-  --bg: #0E0F0E;
-  --surface: #171918;
-  --surface-muted: #1F2220;
-  --bezel-bg: rgba(255, 255, 255, 0.04);
-  --bezel-ring: rgba(255, 255, 255, 0.08);
+  --bg: #0B1120;
+  --surface: #111827;
+  --surface-muted: #1E293B;
+  --bezel-bg: rgba(248, 250, 252, 0.04);
+  --bezel-ring: rgba(248, 250, 252, 0.09);
   --core-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 18px 40px -16px rgba(0, 0, 0, 0.55);
   --core-inset: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
-  --ink: #F4F3EF;
-  --ink-secondary: #B8B4AC;
-  --ink-muted: #8B877F;
+  --ink: #F8FAFC;
+  --ink-secondary: #CBD5E1;
+  --ink-muted: #94A3B8;
 
-  --accent: #34D399;
-  --accent-soft: rgba(52, 211, 153, 0.12);
-  --accent-ink: #082016;
+  --accent: #38BDF8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-ink: #082F49;
 
   --flag-priority: #FBBF24;
   --flag-priority-bg: rgba(251, 191, 36, 0.14);
-  --flag-target: #34D399;
-  --flag-target-bg: rgba(52, 211, 153, 0.14);
-  --flag-ignored: #9CA3AF;
-  --flag-ignored-bg: rgba(156, 163, 175, 0.14);
+  --flag-target: #38BDF8;
+  --flag-target-bg: rgba(56, 189, 248, 0.14);
+  --flag-ignored: #94A3B8;
+  --flag-ignored-bg: rgba(148, 163, 184, 0.14);
 
-  --island-bg: rgba(23, 25, 24, 0.8);
-  --island-ring: rgba(255, 255, 255, 0.1);
-  --modal-backdrop: rgba(0, 0, 0, 0.72);
+  --island-bg: rgba(17, 24, 39, 0.84);
+  --island-ring: rgba(248, 250, 252, 0.1);
+  --modal-backdrop: rgba(2, 6, 23, 0.75);
 }
 
 *,
@@ -142,11 +142,10 @@ body {
   white-space: nowrap;
 }
 
-.brand-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--accent);
+.brand-logo-svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
 .island-nav {

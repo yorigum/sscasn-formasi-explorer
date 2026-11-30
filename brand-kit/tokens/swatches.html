@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Civic Navy &amp; Cerulean swatches</title>
+<style>
+  :root { --ink:#16181d; --muted:#5b6170; --line:#e3e5ea; --paper:#ffffff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+    font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:48px 40px 64px; }
+  header { display:flex; justify-content:space-between; align-items:flex-end; gap:24px;
+    border-bottom:1px solid var(--line); padding-bottom:20px; margin-bottom:32px; }
+  h1 { font-size:34px; letter-spacing:-0.02em; margin:0; }
+  h2 { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:40px 0 14px; }
+  header p { margin:6px 0 0; color:var(--muted); max-width:640px; }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; }
+  .muted { color:var(--muted); }
+  .audit { margin:0; font-size:13px; color:var(--muted); white-space:nowrap; }
+  .brands { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:20px; }
+  .brand { margin:0; border:1px solid var(--line); border-radius:14px; overflow:hidden; break-inside:avoid; }
+  .brand .chip { height:150px; padding:16px; display:flex; justify-content:space-between; align-items:flex-end;
+    font-weight:600; font-size:16px; }
+  .brand em { font-style:normal; font-size:11px; letter-spacing:.08em; text-transform:uppercase; opacity:.8; }
+  .ext-chip { display:grid; grid-template-columns:1fr 1fr; height:120px; }
+  .ext-half { padding:12px; display:flex; flex-direction:column; justify-content:space-between; font-size:12px; }
+  figcaption { display:flex; flex-direction:column; gap:3px; padding:14px 16px; font-size:12.5px; }
+  figcaption b { font-size:15px; }
+  .scale { display:grid; grid-template-columns:120px 1fr; gap:12px; align-items:stretch; margin-bottom:8px;
+    break-inside:avoid; }
+  .scale-name { font-weight:600; display:flex; flex-direction:column; justify-content:center; }
+  .scale-name small { font-weight:400; color:var(--muted); font-size:11px; }
+  .steps { display:grid; grid-template-columns:repeat(11,1fr); border-radius:10px; overflow:hidden; }
+  .step { min-height:64px; padding:8px 6px; display:flex; flex-direction:column; justify-content:space-between;
+    font-size:11px; }
+  .step b { font-size:12px; }
+  .step .mono { font-size:10px; }
+  .step.anchor { outline:3px solid var(--ink); outline-offset:-3px; }
+  .modes { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .mode { border:1px solid; border-radius:16px; padding:20px; break-inside:avoid; }
+  .mode-head { font-size:12px; letter-spacing:.12em; text-transform:uppercase; opacity:.7; margin-bottom:12px; }
+  .card { border:1px solid; border-radius:12px; padding:18px; }
+  .card h4 { margin:0 0 6px; font-size:18px; }
+  .card p { margin:0 0 14px; }
+  .card a { text-decoration:underline; }
+  .btns { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .btn { padding:9px 16px; border-radius:9px; font-weight:600; font-size:13px; border:1px solid transparent; }
+  .btn.ghost { background:transparent; }
+  .alt { border-radius:9px; padding:10px; display:flex; gap:8px; flex-wrap:wrap; }
+  .badge { border:1.5px solid; border-radius:999px; padding:2px 10px; font-size:12px; font-weight:600; }
+  .pairs { width:100%; border-collapse:collapse; margin-top:14px; font-size:12px; }
+  .pairs td { padding:4px 0; border-top:1px solid rgba(127,127,127,.25); }
+  .pairs td:nth-child(2) { text-align:right; padding-right:12px; }
+  .pairs td:last-child { text-align:right; width:70px; }
+  .ok { opacity:.75; }
+  .bad { color:#c4001a; font-weight:700; background:#fff; border-radius:4px; }
+  @media (max-width:760px) { main { padding:28px 16px; } .modes { grid-template-columns:1fr; }
+    .scale { grid-template-columns:1fr; } .step .mono { display:none; } header { flex-direction:column;
+    align-items:flex-start; } }
+  @media print { main { padding:0; } body { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+</style></head>
+<body><main>
+<header><div><h1>Civic Navy &amp; Cerulean</h1><p>Navy gelap #0F172A dan biru cerulean #0369A1 di atas latar slate terang #F8FAFC.</p></div><p class=audit>Audit: <b>pass</b> · 0 blocking · 1 warning · 4 notes</p></header>
+<h2>Brand colours</h2>
+<section class="brands">
+<figure class="brand">
+  <div class="chip" style="background:#0369a1;color:#ffffff"><span>Cerulean Fokus</span>
+    <em>locked</em></div>
+  <figcaption><b class=mono>#0369a1</b><span class=mono>rgb(3 105 161)</span><span class=mono>oklch(50.0% 0.119 242.7)</span>
+    <span class=mono>Lab D50 41.7 / -9.3 / -38.0</span>
+    <span>on white 5,93:1 · on black 3,54:1</span><span class=muted>titik target, aksen interaktif, badge aktif</span>
+  </figcaption>
+</figure>
+<figure class="brand">
+  <div class="chip" style="background:#0f172a;color:#ffffff"><span>Civic Navy</span>
+    <em>locked</em></div>
+  <figcaption><b class=mono>#0f172a</b><span class=mono>rgb(15 23 42)</span><span class=mono>oklch(20.8% 0.040 265.8)</span>
+    <span class=mono>Lab D50 7.8 / 1.6 / -14.3</span>
+    <span>on white 17,85:1 · on black 1,18:1</span><span class=muted>teks utama, bingkai logo, tombol primer</span>
+  </figcaption>
+</figure></section>
+<p class=muted>Feels: jelas, inklusif, terstruktur</p>
+
+<h2>Scales</h2>
+<section><div class=scale><div class=scale-name>primary<small>anchor 700</small></div><div class=steps><div class='step' style='background:#f1f9ff;color:#111111'><b>50</b><span class=mono>#f1f9ff</span></div><div class='step' style='background:#e1f1ff;color:#111111'><b>100</b><span class=mono>#e1f1ff</span></div><div class='step' style='background:#c8e2f7;color:#111111'><b>200</b><span class=mono>#c8e2f7</span></div><div class='step' style='background:#a1cdf0;color:#111111'><b>300</b><span class=mono>#a1cdf0</span></div><div class='step' style='background:#60b3f0;color:#111111'><b>400</b><span class=mono>#60b3f0</span></div><div class='step' style='background:#3a9fe4;color:#111111'><b>500</b><span class=mono>#3a9fe4</span></div><div class='step' style='background:#1581c2;color:#111111'><b>600</b><span class=mono>#1581c2</span></div><div class='step anchor' style='background:#0369a1;color:#ffffff'><b>700</b><span class=mono>#0369a1</span></div><div class='step' style='background:#055786;color:#ffffff'><b>800</b><span class=mono>#055786</span></div><div class='step' style='background:#034971;color:#ffffff'><b>900</b><span class=mono>#034971</span></div><div class='step' style='background:#112b3e;color:#ffffff'><b>950</b><span class=mono>#112b3e</span></div></div></div><div class=scale><div class=scale-name>neutral<small>tinted toward #0f172a</small></div><div class=steps><div class='step' style='background:#f9fafc;color:#111111'><b>50</b><span class=mono>#f9fafc</span></div><div class='step' style='background:#f2f3f5;color:#111111'><b>100</b><span class=mono>#f2f3f5</span></div><div class='step' style='background:#e5e6e9;color:#111111'><b>200</b><span class=mono>#e5e6e9</span></div><div class='step' style='background:#d2d4d8;color:#111111'><b>300</b><span class=mono>#d2d4d8</span></div><div class='step' style='background:#9ea1a9;color:#111111'><b>400</b><span class=mono>#9ea1a9</span></div><div class='step' style='background:#6e737d;color:#ffffff'><b>500</b><span class=mono>#6e737d</span></div><div class='step' style='background:#505560;color:#ffffff'><b>600</b><span class=mono>#505560</span></div><div class='step' style='background:#3c414c;color:#ffffff'><b>700</b><span class=mono>#3c414c</span></div><div class='step' style='background:#272b35;color:#ffffff'><b>800</b><span class=mono>#272b35</span></div><div class='step' style='background:#171c25;color:#ffffff'><b>900</b><span class=mono>#171c25</span></div><div class='step' style='background:#0c0f17;color:#ffffff'><b>950</b><span class=mono>#0c0f17</span></div></div></div><div class=scale><div class=scale-name>accent<small>anchor 700</small></div><div class=steps><div class='step' style='background:#f1f9ff;color:#111111'><b>50</b><span class=mono>#f1f9ff</span></div><div class='step' style='background:#e1f1ff;color:#111111'><b>100</b><span class=mono>#e1f1ff</span></div><div class='step' style='background:#c8e2f7;color:#111111'><b>200</b><span class=mono>#c8e2f7</span></div><div class='step' style='background:#a1cdf0;color:#111111'><b>300</b><span class=mono>#a1cdf0</span></div><div class='step' style='background:#60b3f0;color:#111111'><b>400</b><span class=mono>#60b3f0</span></div><div class='step' style='background:#3a9fe4;color:#111111'><b>500</b><span class=mono>#3a9fe4</span></div><div class='step' style='background:#1581c2;color:#111111'><b>600</b><span class=mono>#1581c2</span></div><div class='step anchor' style='background:#0369a1;color:#ffffff'><b>700</b><span class=mono>#0369a1</span></div><div class='step' style='background:#055786;color:#ffffff'><b>800</b><span class=mono>#055786</span></div><div class='step' style='background:#034971;color:#ffffff'><b>900</b><span class=mono>#034971</span></div><div class='step' style='background:#112b3e;color:#ffffff'><b>950</b><span class=mono>#112b3e</span></div></div></div><div class=scale><div class=scale-name>success<small></small></div><div class=steps><div class='step' style='background:#ecfcf5;color:#111111'><b>50</b><span class=mono>#ecfcf5</span></div><div class='step' style='background:#d6f8eb;color:#111111'><b>100</b><span class=mono>#d6f8eb</span></div><div class='step' style='background:#98f4d5;color:#111111'><b>200</b><span class=mono>#98f4d5</span></div><div class='step' style='background:#66e2bc;color:#111111'><b>300</b><span class=mono>#66e2bc</span></div><div class='step' style='background:#3fc6a0;color:#111111'><b>400</b><span class=mono>#3fc6a0</span></div><div class='step' style='background:#2bb28e;color:#111111'><b>500</b><span class=mono>#2bb28e</span></div><div class='step' style='background:#0d9373;color:#111111'><b>600</b><span class=mono>#0d9373</span></div><div class='step' style='background:#08795e;color:#ffffff'><b>700</b><span class=mono>#08795e</span></div><div class='step' style='background:#06644d;color:#ffffff'><b>800</b><span class=mono>#06644d</span></div><div class='step' style='background:#045440;color:#ffffff'><b>900</b><span class=mono>#045440</span></div><div class='step' style='background:#073025;color:#ffffff'><b>950</b><span class=mono>#073025</span></div></div></div><div class=scale><div class=scale-name>warning<small></small></div><div class=steps><div class='step' style='background:#fff6ec;color:#111111'><b>50</b><span class=mono>#fff6ec</span></div><div class='step' style='background:#ffebd6;color:#111111'><b>100</b><span class=mono>#ffebd6</span></div><div class='step' style='background:#f9d9b4;color:#111111'><b>200</b><span class=mono>#f9d9b4</span></div><div class='step' style='background:#f3bd7f;color:#111111'><b>300</b><span class=mono>#f3bd7f</span></div><div class='step' style='background:#e59b37;color:#111111'><b>400</b><span class=mono>#e59b37</span></div><div class='step' style='background:#cf8925;color:#111111'><b>500</b><span class=mono>#cf8925</span></div><div class='step' style='background:#ad6e0a;color:#111111'><b>600</b><span class=mono>#ad6e0a</span></div><div class='step' style='background:#8f5a06;color:#ffffff'><b>700</b><span class=mono>#8f5a06</span></div><div class='step' style='background:#764a04;color:#ffffff'><b>800</b><span class=mono>#764a04</span></div><div class='step' style='background:#633d03;color:#ffffff'><b>900</b><span class=mono>#633d03</span></div><div class='step' style='background:#3a2305;color:#ffffff'><b>950</b><span class=mono>#3a2305</span></div></div></div><div class=scale><div class=scale-name>danger<small></small></div><div class=steps><div class='step' style='background:#fff5f3;color:#111111'><b>50</b><span class=mono>#fff5f3</span></div><div class='step' style='background:#ffe9e6;color:#111111'><b>100</b><span class=mono>#ffe9e6</span></div><div class='step' style='background:#fed3cd;color:#111111'><b>200</b><span class=mono>#fed3cd</span></div><div class='step' style='background:#feb2a8;color:#111111'><b>300</b><span class=mono>#feb2a8</span></div><div class='step' style='background:#fe8477;color:#111111'><b>400</b><span class=mono>#fe8477</span></div><div class='step' style='background:#f86156;color:#111111'><b>500</b><span class=mono>#f86156</span></div><div class='step' style='background:#e0312e;color:#ffffff'><b>600</b><span class=mono>#e0312e</span></div><div class='step' style='background:#b4312b;color:#ffffff'><b>700</b><span class=mono>#b4312b</span></div><div class='step' style='background:#922c27;color:#ffffff'><b>800</b><span class=mono>#922c27</span></div><div class='step' style='background:#7a2520;color:#ffffff'><b>900</b><span class=mono>#7a2520</span></div><div class='step' style='background:#471713;color:#ffffff'><b>950</b><span class=mono>#471713</span></div></div></div><div class=scale><div class=scale-name>info<small></small></div><div class=steps><div class='step' style='background:#f4f7ff;color:#111111'><b>50</b><span class=mono>#f4f7ff</span></div><div class='step' style='background:#e7efff;color:#111111'><b>100</b><span class=mono>#e7efff</span></div><div class='step' style='background:#d0dffe;color:#111111'><b>200</b><span class=mono>#d0dffe</span></div><div class='step' style='background:#afc8fe;color:#111111'><b>300</b><span class=mono>#afc8fe</span></div><div class='step' style='background:#85aafd;color:#111111'><b>400</b><span class=mono>#85aafd</span></div><div class='step' style='background:#6b95f7;color:#111111'><b>500</b><span class=mono>#6b95f7</span></div><div class='step' style='background:#4976e4;color:#111111'><b>600</b><span class=mono>#4976e4</span></div><div class='step' style='background:#345dca;color:#ffffff'><b>700</b><span class=mono>#345dca</span></div><div class='step' style='background:#2349b4;color:#ffffff'><b>800</b><span class=mono>#2349b4</span></div><div class='step' style='background:#1738a2;color:#ffffff'><b>900</b><span class=mono>#1738a2</span></div><div class='step' style='background:#112457;color:#ffffff'><b>950</b><span class=mono>#112457</span></div></div></div></section>
+<h2>Roles in use</h2>
+<section class="modes">
+<div class="mode" style="background:#f8fafc;color:#171c25;border-color:#d5d9de">
+  <div class="mode-head"><span>light</span></div>
+  <div class="card" style="background:#ffffff;border-color:#d5d9de">
+    <h4 style="color:#171c25">Heading on surface</h4>
+    <p style="color:#505560">Muted supporting copy with a <a style="color:#0369a1">text link</a>.</p>
+    <div class="btns">
+      <span class="btn" style="background:#0369a1;color:#ffffff">Primary</span>
+      <span class="btn" style="background:#0369a1;color:#ffffff">Accent</span>
+      <span class="btn ghost" style="color:#171c25;border-color:#d5d9de;
+        box-shadow:0 0 0 2px #f8fafc,0 0 0 4px #0369a1">Focused</span>
+    </div>
+    <div class="alt" style="background:#eef0f2"><span class=badge style='color:#08795e;border-color:#08795e'>Success</span><span class=badge style='color:#8f5a06;border-color:#8f5a06'>Warning</span><span class=badge style='color:#b4312b;border-color:#b4312b'>Danger</span><span class=badge style='color:#345dca;border-color:#345dca'>Info</span></div>
+  </div>
+  <table class="pairs" style="color:#171c25"><tr><td>Ink / Ground</td><td class=mono>16,33:1</td><td class='ok'>pass 4,5</td></tr><tr><td>Muted ink / Ground</td><td class=mono>7,14:1</td><td class='ok'>pass 4,5</td></tr><tr><td>Ink / Surface</td><td class=mono>17,08:1</td><td class='ok'>pass 4,5</td></tr><tr><td>On primary / Primary</td><td class=mono>5,93:1</td><td class='ok'>pass 4,5</td></tr><tr><td>On accent / Accent</td><td class=mono>5,93:1</td><td class='ok'>pass 4,5</td></tr><tr><td>Link / Ground</td><td class=mono>5,67:1</td><td class='ok'>pass 4,5</td></tr><tr><td>Focus / Ground</td><td class=mono>5,67:1</td><td class='ok'>pass 3,0</td></tr><tr><td>Danger / Ground</td><td class=mono>5,88:1</td><td class='ok'>pass 3,0</td></tr><tr><td>Success / Ground</td><td class=mono>5,14:1</td><td class='ok'>pass 3,0</td></tr></table>
+</div>
+<div class="mode" style="background:#0f172a;color:#f2f3f5;border-color:#505560">
+  <div class="mode-head"><span>dark</span></div>
+  <div class="card" style="background:#272b35;border-color:#505560">
+    <h4 style="color:#f2f3f5">Heading on surface</h4>
+    <p style="color:#d2d4d8">Muted supporting copy with a <a style="color:#3a9fe4">text link</a>.</p>
+    <div class="btns">
+      <span class="btn" style="background:#3a9fe4;color:#0c0f17">Primary</span>
+      <span class="btn" style="background:#3a9fe4;color:#0c0f17">Accent</span>
+      <span class="btn ghost" style="color:#f2f3f5;border-color:#505560;
+        box-shadow:0 0 0 2px #0f172a,0 0 0 4px #3a9fe4">Focused</span>
+    </div>
+    <div class="alt" style="background:#3c414c"><span class=badge style='color:#3fc6a0;border-color:#3fc6a0'>Success</span><span class=badge style='color:#e59b37;border-color:#e59b37'>Warning</span><span class=badge style='color:#fe8477;border-color:#fe8477'>Danger</span><span class=badge style='color:#85aafd;border-color:#85aafd'>Info</span></div>
+  </div>
+  <table class="pairs" style="color:#f2f3f5"><tr><td>Ink / Ground</td><td class=mono>16,08:1</td><td class='ok'>pass 4,5</td></tr><tr><td>Muted ink / Ground</td><td class=mono>12,03:1</td><td class='ok'>pass 4,5</td></tr><tr><td>Ink / Surface</td><td class=mono>12,75:1</td><td class='ok'>pass 4,5</td></tr><tr><td>On primary / Primary</td><td class=mono>6,62:1</td><td class='ok'>pass 4,5</td></tr><tr><td>On accent / Accent</td><td class=mono>6,62:1</td><td class='ok'>pass 4,5</td></tr><tr><td>Link / Ground</td><td class=mono>6,17:1</td><td class='ok'>pass 4,5</td></tr><tr><td>Focus / Ground</td><td class=mono>6,17:1</td><td class='ok'>pass 3,0</td></tr><tr><td>Danger / Ground</td><td class=mono>7,46:1</td><td class='ok'>pass 3,0</td></tr><tr><td>Success / Ground</td><td class=mono>8,33:1</td><td class='ok'>pass 3,0</td></tr></table>
+</div></section>
+<p class="muted" style="margin-top:32px;font-size:12px">Contrast: WCAG 2.x ratios, unrounded. Lab D50 values are computed from sRGB for print hand-off; CMYK needs the printer&#x27;s ICC profile and Pantone matches need a physical guide. Generated by brand-identity from palette.json. Edit the palette, not this file.</p>
+</main></body></html>
