@@ -21,6 +21,7 @@
     pengadaan: "",
     formasi: "",
     instansi: "",
+    lokasi: "",
     edu: "",
     age: "",
     hasSalary: false,
@@ -55,6 +56,8 @@
     filterPengadaan: document.getElementById("filter-pengadaan"),
     filterFormasi: document.getElementById("filter-formasi"),
     filterInstansi: document.getElementById("filter-instansi"),
+    filterLokasi: document.getElementById("filter-lokasi"),
+    lokasiOptions: document.getElementById("lokasi-options"),
     filterEdu: document.getElementById("filter-edu"),
     eduOptions: document.getElementById("edu-options"),
     profileAge: document.getElementById("profile-age"),
@@ -271,6 +274,7 @@
     const pengadaan = new Set();
     const formasi = new Set();
     const instansi = new Set();
+    const lokasiTokens = new Set();
     const eduTokens = new Set();
 
     let totalQuota = 0;
@@ -280,6 +284,12 @@
       if (item.jenis_pengadaan) pengadaan.add(item.jenis_pengadaan);
       if (item.jenis_formasi) formasi.add(item.jenis_formasi);
       if (item.instansi) instansi.add(item.instansi);
+      if (item.lokasi_formasi) {
+        for (const seg of item.lokasi_formasi.split("|")) {
+          const clean = seg.trim();
+          if (clean) lokasiTokens.add(clean);
+        }
+      }
       for (const tok of item._eduTokens) eduTokens.add(tok);
       totalQuota += Number(item.jumlah || 0);
     }
@@ -288,6 +298,11 @@
     fillSelect(els.filterPengadaan, Array.from(pengadaan).sort());
     fillSelect(els.filterFormasi, Array.from(formasi).sort());
     fillSelect(els.filterInstansi, Array.from(instansi).sort((a, b) => a.localeCompare(b, "id")));
+
+    els.lokasiOptions.innerHTML = Array.from(lokasiTokens)
+      .sort((a, b) => a.localeCompare(b, "id"))
+      .map((tok) => `<option value="${escapeHtml(tok)}"></option>`)
+      .join("");
 
     els.eduOptions.innerHTML = Array.from(eduTokens)
       .sort((a, b) => a.localeCompare(b, "id"))
@@ -325,6 +340,7 @@
     state.pengadaan = params.get("pengadaan") || "";
     state.formasi = params.get("formasi") || "";
     state.instansi = params.get("instansi") || "";
+    state.lokasi = params.get("lokasi") || "";
     state.edu = params.get("edu") ?? savedProfile.edu ?? "";
     state.age = params.get("age") ?? savedProfile.age ?? "";
     state.flagTab = params.get("tab") || "all";
@@ -336,6 +352,7 @@
     els.filterPengadaan.value = state.pengadaan;
     els.filterFormasi.value = state.formasi;
     els.filterInstansi.value = state.instansi;
+    els.filterLokasi.value = state.lokasi;
     els.filterEdu.value = state.edu;
     els.profileAge.value = state.age;
     syncFlagTabButtons();
@@ -351,6 +368,7 @@
     if (state.pengadaan) params.set("pengadaan", state.pengadaan);
     if (state.formasi) params.set("formasi", state.formasi);
     if (state.instansi) params.set("instansi", state.instansi);
+    if (state.lokasi) params.set("lokasi", state.lokasi);
     if (state.edu) params.set("edu", state.edu);
     if (state.age) params.set("age", state.age);
     if (state.flagTab !== "all") params.set("tab", state.flagTab);
@@ -367,6 +385,7 @@
     const query = state.search.trim().toLowerCase();
     const terms = query ? query.split(/\s+/).filter(Boolean) : [];
     const eduQuery = state.edu.trim().toUpperCase();
+    const lokasiQuery = state.lokasi.trim().toLowerCase();
     const ageNum = state.age ? Number(state.age) : null;
 
     const out = state.raw.filter((item) => {
@@ -382,6 +401,10 @@
       if (state.pengadaan && item.jenis_pengadaan !== state.pengadaan) return false;
       if (state.formasi && item.jenis_formasi !== state.formasi) return false;
       if (state.instansi && item.instansi !== state.instansi) return false;
+
+      if (lokasiQuery) {
+        if (!(item.lokasi_formasi || "").toLowerCase().includes(lokasiQuery)) return false;
+      }
 
       if (eduQuery) {
         const eduText = (item.nama_pendidikan || item.group_pendidikan || "").toUpperCase();
@@ -891,6 +914,7 @@
     state.pengadaan = "";
     state.formasi = "";
     state.instansi = "";
+    state.lokasi = "";
     state.edu = "";
     state.age = "";
     state.hasSalary = false;
@@ -908,6 +932,7 @@
     els.filterPengadaan.value = "";
     els.filterFormasi.value = "";
     els.filterInstansi.value = "";
+    els.filterLokasi.value = "";
     els.filterEdu.value = "";
     els.profileAge.value = "";
     els.filterHasSalary.checked = false;
@@ -971,6 +996,15 @@
     els.filterInstansi.addEventListener("change", (e) => {
       state.instansi = e.target.value;
       applyFiltersAndRender(true);
+    });
+
+    let lokasiTimer = null;
+    els.filterLokasi.addEventListener("input", (e) => {
+      clearTimeout(lokasiTimer);
+      lokasiTimer = setTimeout(() => {
+        state.lokasi = e.target.value;
+        applyFiltersAndRender(true);
+      }, 160);
     });
 
     let eduTimer = null;
