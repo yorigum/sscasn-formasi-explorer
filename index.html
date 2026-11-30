@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Daftar Formasi SSCASN 2026 — Eksplorasi &amp; Seleksi</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <meta
     name="description"
     content="Telusuri, saring berdasarkan pendidikan dan usia, bandingkan hingga 3 formasi, dan tandai pilihan CPNS/PPPK SSCASN 2026 secara lokal."
@@ -156,6 +157,7 @@
                 placeholder="Cari nama jabatan, instansi, lokasi, pendidikan, atau kode..."
                 autocomplete="off"
               />
+              <kbd class="kbd-hint" aria-hidden="true">/</kbd>
               <button type="button" id="clear-search-btn" class="clear-search-btn" hidden aria-label="Hapus kata kunci">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true">
                   <path d="M18 6L6 18M6 6l12 12"></path>
@@ -179,6 +181,20 @@
             </div>
           </div>
 
+          <div class="advanced-toggle-row">
+            <button
+              type="button"
+              id="toggle-advanced-btn"
+              class="btn-secondary advanced-toggle-btn"
+              aria-expanded="true"
+              aria-controls="advanced-controls"
+            >
+              <span id="toggle-advanced-label">Filter Lanjutan</span>
+              <span class="advanced-chevron" aria-hidden="true">▾</span>
+            </button>
+          </div>
+
+          <div id="advanced-controls" class="advanced-controls">
           <div class="facets-grid">
             <div class="facet-group">
               <label for="filter-event" class="field-label">Seleksi / Event</label>
@@ -301,12 +317,14 @@
               </div>
             </div>
           </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- Results Header & Pagination Top -->
     <section class="results-section" aria-live="polite">
+      <div id="active-filter-chips" class="active-filter-chips" hidden></div>
       <div class="results-toolbar">
         <p id="results-summary" class="results-summary">Menyiapkan data...</p>
         <div class="pagination-controls" id="pagination-top"></div>
@@ -458,6 +476,14 @@
       </div>
     </div>
   </div>
+
+  <!-- Toast Notification & Scroll-to-Top -->
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite" hidden></div>
+  <button type="button" id="scroll-top-btn" class="scroll-top-btn" hidden aria-label="Kembali ke atas" title="Kembali ke atas">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V5M5 12l7-7 7 7"></path>
+    </svg>
+  </button>
 
   <!-- Use async JSON fetch over HTTP/HTTPS; preload formasi.js only for file:// -->
   <script>

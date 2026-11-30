@@ -107,6 +107,13 @@
     compareModal: document.getElementById("compare-modal"),
     compareCloseBtn: document.getElementById("compare-close-btn"),
     compareTableWrap: document.getElementById("compare-table-wrap"),
+
+    toggleAdvancedBtn: document.getElementById("toggle-advanced-btn"),
+    toggleAdvancedLabel: document.getElementById("toggle-advanced-label"),
+    advancedControls: document.getElementById("advanced-controls"),
+    activeFilterChips: document.getElementById("active-filter-chips"),
+    toastBanner: document.getElementById("toast-banner"),
+    scrollTopBtn: document.getElementById("scroll-top-btn"),
   };
 
   function readJsonStorage(key, fallback) {
@@ -148,6 +155,25 @@
     } catch {
       // ignore
     }
+  }
+
+  let toastTimer = null;
+  function showToast(message) {
+    if (!els.toastBanner) return;
+    els.toastBanner.textContent = message;
+    els.toastBanner.hidden = false;
+    requestAnimationFrame(() => {
+      els.toastBanner.classList.add("is-visible");
+    });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      els.toastBanner.classList.remove("is-visible");
+      setTimeout(() => {
+        if (!els.toastBanner.classList.contains("is-visible")) {
+          els.toastBanner.hidden = true;
+        }
+      }, 420);
+    }, 2400);
   }
 
   function formatNumber(n) {
@@ -442,8 +468,43 @@
 
     els.statFilteredCount.textContent = formatNumber(out.length);
     syncUrlFromState();
+    renderActiveFilterChips();
     renderCards();
     renderPagination();
+  }
+
+  function renderActiveFilterChips() {
+    const active = [];
+    const addChip = (label, clearFn) => active.push({ label, clearFn });
+
+    if (state.search) addChip(`Cari: ${state.search}`, () => { state.search = ""; els.searchInput.value = ""; els.clearSearchBtn.hidden = true; });
+    if (state.event) addChip(`Seleksi: ${state.event}`, () => { state.event = ""; els.filterEvent.value = ""; });
+    if (state.pengadaan) addChip(`Pengadaan: ${state.pengadaan}`, () => { state.pengadaan = ""; els.filterPengadaan.value = ""; });
+    if (state.formasi) addChip(`Formasi: ${state.formasi}`, () => { state.formasi = ""; els.filterFormasi.value = ""; });
+    if (state.instansi) addChip(`Instansi: ${state.instansi}`, () => { state.instansi = ""; els.filterInstansi.value = ""; });
+    if (state.lokasi) addChip(`Lokasi: ${state.lokasi}`, () => { state.lokasi = ""; els.filterLokasi.value = ""; });
+    if (state.edu) addChip(`Pendidikan: ${state.edu}`, () => { state.edu = ""; els.filterEdu.value = ""; saveProfilePrefs(); });
+    if (state.age) addChip(`Usia: ${state.age} th`, () => { state.age = ""; els.profileAge.value = ""; saveProfilePrefs(); });
+    if (state.hasSalary) addChip("Ada Penghasilan", () => { state.hasSalary = false; els.filterHasSalary.checked = false; });
+    if (state.highSalaryOnly) addChip("≥ Rp 8 Jt", () => { state.highSalaryOnly = false; els.presetHighSalary.checked = false; });
+    if (state.bigQuotaOnly) addChip("Kuota ≥ 10", () => { state.bigQuotaOnly = false; els.presetBigQuota.checked = false; });
+    if (state.noStrOnly) addChip("Tanpa STR", () => { state.noStrOnly = false; els.presetNoStr.checked = false; });
+    if (state.disabilitasOnly) addChip("Khusus Disabilitas", () => { state.disabilitasOnly = false; els.filterDisabilitas.checked = false; });
+
+    const advCount = active.filter((c) => !c.label.startsWith("Cari:")).length;
+    els.toggleAdvancedLabel.textContent = advCount > 0 ? `Filter Lanjutan (${advCount} aktif)` : "Filter Lanjutan";
+
+    if (active.length === 0) {
+      els.activeFilterChips.hidden = true;
+      els.activeFilterChips.innerHTML = "";
+      return;
+    }
+
+    els.activeFilterChips.hidden = false;
+    els.activeFilterChips.innerHTML = active
+      .map((c, idx) => `<button type="button" class="filter-chip" data-chip-idx="${idx}">${escapeHtml(c.label)} <span aria-hidden="true">×</span></button>`)
+      .join("");
+    els.activeFilterChips._clearHandlers = active.map((c) => c.clearFn);
   }
 
   function sortRecords(arr) {
@@ -545,6 +606,11 @@
                   <span class="tag-chip">${escapeHtml(item.jenis_formasi || "UMUM")}</span>
                   ${item.jabatan_kode ? `<span class="tag-chip tag-code">${escapeHtml(item.jabatan_kode)}</span>` : ""}
                   ${item.is_butuh_str ? `<span class="tag-chip">Wajib STR</span>` : ""}
+                  ${
+                    (state.checklists[item.id]?.length || 0) > 0 && (item.persyaratan_ids?.length || 0) > 0
+                      ? `<span class="tag-chip tag-progress">${state.checklists[item.id].length}/${item.persyaratan_ids.length} berkas</span>`
+                      : ""
+                  }
                 </div>
                 ${note ? `<p class="card-note-preview" style="margin-top: 12px;">Catatan: ${escapeHtml(note)}</p>` : ""}
               </div>
@@ -764,6 +830,7 @@
     const item = state.byId.get(formasiId);
     if (item) {
       renderModalChecklist(formasiId, item.persyaratan_ids || []);
+      renderCards();
     }
   }
 
@@ -782,13 +849,10 @@
     document.body.style.overflow = "";
   }
 
-  function copyTextWithFeedback(btn, text, defaultLabel) {
+  function copyTextWithFeedback(_btn, text, message = "Tautan disalin ke clipboard.") {
     if (!navigator.clipboard) return;
     navigator.clipboard.writeText(text).then(() => {
-      btn.textContent = "Tersalin!";
-      setTimeout(() => {
-        btn.textContent = defaultLabel;
-      }, 1500);
+      showToast(message);
     }).catch(() => {});
   }
 
@@ -836,7 +900,7 @@
       });
 
     if (flaggedItems.length === 0) {
-      alert("Belum ada formasi yang ditandai atau diberi catatan untuk diekspor.");
+      showToast("Belum ada formasi yang ditandai atau diberi catatan.");
       return;
     }
 
@@ -887,9 +951,9 @@
 
         updateFlagCounts();
         applyFiltersAndRender(false);
-        alert("Backup berhasil dipulihkan.");
+        showToast("Backup JSON berhasil dipulihkan.");
       } catch {
-        alert("File JSON tidak valid atau rusak.");
+        showToast("File JSON tidak valid atau rusak.");
       }
     };
     reader.readAsText(file);
@@ -1063,8 +1127,37 @@
     });
 
     els.copyFilterLinkBtn.addEventListener("click", () => {
-      copyTextWithFeedback(els.copyFilterLinkBtn, window.location.href, "Salin Link Filter");
+      copyTextWithFeedback(els.copyFilterLinkBtn, window.location.href, "Link filter disalin ke clipboard.");
     });
+
+    els.toggleAdvancedBtn.addEventListener("click", () => {
+      const isHidden = els.advancedControls.hidden;
+      els.advancedControls.hidden = !isHidden;
+      els.toggleAdvancedBtn.setAttribute("aria-expanded", String(isHidden));
+    });
+
+    els.activeFilterChips.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-chip-idx]");
+      if (!chip) return;
+      const idx = Number(chip.getAttribute("data-chip-idx"));
+      const fn = els.activeFilterChips._clearHandlers?.[idx];
+      if (fn) {
+        fn();
+        applyFiltersAndRender(true);
+      }
+    });
+
+    els.scrollTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        els.scrollTopBtn.hidden = window.scrollY < 480;
+      },
+      { passive: true }
+    );
 
     els.resetFiltersBtn.addEventListener("click", resetAllFilters);
     els.emptyResetBtn.addEventListener("click", resetAllFilters);
@@ -1133,7 +1226,7 @@
     });
 
     els.modalCopyLinkBtn.addEventListener("click", () => {
-      copyTextWithFeedback(els.modalCopyLinkBtn, window.location.href, "Salin Tautan Formasi");
+      copyTextWithFeedback(els.modalCopyLinkBtn, window.location.href, "Tautan formasi disalin ke clipboard.");
     });
 
     els.openCompareBtn.addEventListener("click", openCompareModal);
@@ -1151,6 +1244,15 @@
       if (e.key === "Escape") {
         if (!els.modal.hidden) closeModal();
         if (!els.compareModal.hidden) closeCompareModal();
+        return;
+      }
+
+      const tag = document.activeElement?.tagName;
+      const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      if ((e.key === "/" && !isTyping) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+        e.preventDefault();
+        els.searchInput.focus();
+        els.searchInput.select();
       }
     });
 
@@ -1251,7 +1353,14 @@
     }
   }
 
+  function initAdvancedToggle() {
+    const isSmall = window.matchMedia("(max-width: 768px)").matches;
+    els.advancedControls.hidden = isSmall;
+    els.toggleAdvancedBtn.setAttribute("aria-expanded", String(!isSmall));
+  }
+
   initTheme();
+  initAdvancedToggle();
   bindEvents();
   setupScrollReveal();
   loadDataset().catch((err) => {
