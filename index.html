@@ -450,6 +450,12 @@
   <script>
     if (window.location.protocol === "file:") {
       document.write('<script src="data/formasi.js"><\/script>');
+    } else {
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+      var vaScript = document.createElement("script");
+      vaScript.defer = true;
+      vaScript.src = "/_vercel/insights/script.js";
+      document.head.appendChild(vaScript);
     }
   </script>
   <script src="app.js"></script>
