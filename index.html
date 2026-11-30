@@ -54,6 +54,9 @@
       </nav>
 
       <div class="island-actions">
+        <button type="button" id="open-info-btn" class="nav-pill info-pill">
+          Jadwal &amp; Info
+        </button>
         <button
           type="button"
           id="theme-toggle"
@@ -94,6 +97,7 @@
       <button type="button" class="mobile-nav-link" data-flag-tab="priority">Prioritas Utama</button>
       <button type="button" class="mobile-nav-link" data-flag-tab="target">Target Lamaran</button>
       <button type="button" class="mobile-nav-link" data-flag-tab="ignored">Diabaikan</button>
+      <button type="button" id="mobile-open-info-btn" class="mobile-nav-link">Jadwal &amp; Info</button>
     </div>
   </div>
 
@@ -477,6 +481,60 @@
     </div>
   </div>
 
+  <!-- Info, Schedule & News Modal -->
+  <div id="info-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="bezel-shell modal-shell modal-shell-wide">
+      <div class="bezel-core modal-core">
+        <div class="modal-header">
+          <div>
+            <p class="modal-eyebrow">Pusat Informasi · Portal BKN</p>
+            <h2 class="modal-title" id="info-modal-title">Jadwal, Berita &amp; Panduan SSCASN 2026</h2>
+          </div>
+          <button type="button" id="info-close-btn" class="icon-btn" aria-label="Tutup pusat informasi">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="info-tabs-bar" role="tablist">
+          <button type="button" class="nav-pill is-active" data-info-tab="tahapan" role="tab" aria-selected="true">Jadwal Tahapan</button>
+          <button type="button" class="nav-pill" data-info-tab="berita" role="tab" aria-selected="false">Berita Terkini</button>
+          <button type="button" class="nav-pill" data-info-tab="panduan" role="tab" aria-selected="false">Panduan &amp; Tautan</button>
+        </div>
+
+        <div class="modal-body">
+          <div id="info-panel-tahapan" class="info-panel">
+            <div class="info-filter-row">
+              <label for="tahapan-event-select" class="field-label">Pilih Seleksi / Instansi</label>
+              <select id="tahapan-event-select" class="select-control"></select>
+            </div>
+            <div id="tahapan-list" class="tahapan-list"></div>
+          </div>
+
+          <div id="info-panel-berita" class="info-panel" hidden>
+            <div id="berita-list" class="info-cards-list"></div>
+          </div>
+
+          <div id="info-panel-panduan" class="info-panel" hidden>
+            <div id="artikel-list" class="info-cards-list"></div>
+            <div class="official-links-block">
+              <h3 class="detail-heading">Tautan Resmi BKN</h3>
+              <div class="official-links-grid">
+                <a href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener noreferrer" class="btn-secondary">Portal Utama SSCASN</a>
+                <a href="https://daftar-sscasn.bkn.go.id/akun" target="_blank" rel="noopener noreferrer" class="btn-secondary">Buat Akun</a>
+                <a href="https://daftar-sscasn.bkn.go.id/login" target="_blank" rel="noopener noreferrer" class="btn-secondary">Masuk Pelamar</a>
+                <a href="https://sscasn.bkn.go.id/faq" target="_blank" rel="noopener noreferrer" class="btn-secondary">FAQ Resmi</a>
+                <a href="https://sscasn.bkn.go.id/dasar-hukum" target="_blank" rel="noopener noreferrer" class="btn-secondary">Dasar Hukum</a>
+                <a href="https://helpdesk-sscasn.bkn.go.id" target="_blank" rel="noopener noreferrer" class="btn-secondary">Helpdesk BKN</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification & Scroll-to-Top -->
   <div id="toast-banner" class="toast-banner" role="status" aria-live="polite" hidden></div>
   <button type="button" id="scroll-top-btn" class="scroll-top-btn" hidden aria-label="Kembali ke atas" title="Kembali ke atas">
@@ -489,6 +547,9 @@
   <script>
     if (window.location.protocol === "file:") {
       document.write('<script src="data/formasi.js"><\/script>');
+      document.write('<script src="data/tahapan.js"><\/script>');
+      document.write('<script src="data/berita.js"><\/script>');
+      document.write('<script src="data/artikel.js"><\/script>');
     } else {
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
       var vaScript = document.createElement("script");

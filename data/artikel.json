@@ -1,0 +1,28 @@
+{
+  "data": [
+    {
+      "id": "alur-satu-formasi",
+      "category": "Panduan Dasar",
+      "title": "Aturan 1 Akun, 1 Formasi per Periode Seleksi",
+      "summary": "Setiap pelamar hanya dapat mendaftar pada 1 instansi dan 1 formasi jabatan dalam 1 periode seleksi CASN. Gunakan fitur Bandingkan dan Flag Prioritas di alat ini untuk menyaring pilihan terbaik sebelum finalisasi di portal resmi.",
+      "link": "https://sscasn.bkn.go.id/buku-petunjuk",
+      "linkLabel": "Buku Petunjuk SSCASN"
+    },
+    {
+      "id": "cek-pendidikan-str",
+      "category": "Kualifikasi",
+      "title": "Membaca Kualifikasi Pendidikan & Syarat STR",
+      "summary": "Pastikan program studi pada ijazah Anda tercantum persis pada daftar kualifikasi pendidikan formasi yang dipilih. Untuk jabatan tenaga kesehatan tertentu, periksa kolom Wajib STR dan masa berlaku STR sebelum mengunggah berkas.",
+      "link": "https://sscasn.bkn.go.id/faq",
+      "linkLabel": "Lihat FAQ Resmi BKN"
+    },
+    {
+      "id": "dokumen-wajib",
+      "category": "Pemberkasan",
+      "title": "Checklist Dokumen Umum yang Perlu Disiapkan",
+      "summary": "Siapkan hasil pindai berwarna: KTP/KK, pasfoto formal latar merah terbaru, ijazah asli (bukan legalisir), transkrip nilai asli, serta surat pernyataan sesuai format instansi tujuan. Gunakan fitur Checklist Berkas di modal Detail formasi.",
+      "link": "https://sscasn.bkn.go.id/dasar-hukum",
+      "linkLabel": "Dasar Hukum Seleksi"
+    }
+  ]
+}

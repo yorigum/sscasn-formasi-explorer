@@ -114,6 +114,15 @@
     activeFilterChips: document.getElementById("active-filter-chips"),
     toastBanner: document.getElementById("toast-banner"),
     scrollTopBtn: document.getElementById("scroll-top-btn"),
+
+    openInfoBtn: document.getElementById("open-info-btn"),
+    mobileOpenInfoBtn: document.getElementById("mobile-open-info-btn"),
+    infoModal: document.getElementById("info-modal"),
+    infoCloseBtn: document.getElementById("info-close-btn"),
+    tahapanEventSelect: document.getElementById("tahapan-event-select"),
+    tahapanList: document.getElementById("tahapan-list"),
+    beritaList: document.getElementById("berita-list"),
+    artikelList: document.getElementById("artikel-list"),
   };
 
   function readJsonStorage(key, fallback) {
@@ -731,6 +740,132 @@
     document.body.style.overflow = "";
   }
 
+  let infoLoaded = false;
+  let tahapanData = [];
+
+  async function fetchStaticOrGlobal(globalKey, jsonPath) {
+    if (window[globalKey]) return window[globalKey];
+    const res = await fetch(jsonPath);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
+  function formatIndoDate(raw) {
+    if (!raw) return "—";
+    const dt = new Date(String(raw).replace(" ", "T"));
+    if (Number.isNaN(dt.getTime())) return String(raw);
+    return dt.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  function getStageStatus(startRaw, endRaw) {
+    const now = Date.now();
+    const start = startRaw ? new Date(String(startRaw).replace(" ", "T")).getTime() : 0;
+    const end = endRaw ? new Date(String(endRaw).replace(" ", "T")).getTime() : 0;
+    if (start && end && now >= start && now <= end) return { label: "Sedang Berlangsung", cls: "is-active" };
+    if (start && now < start) return { label: "Akan Datang", cls: "is-upcoming" };
+    return { label: "Selesai", cls: "is-done" };
+  }
+
+  function renderTahapanByIndex(idx) {
+    const entry = tahapanData[idx];
+    if (!entry) {
+      els.tahapanList.innerHTML = "<p class='info-card-summary'>Jadwal tahapan belum tersedia.</p>";
+      return;
+    }
+
+    const stages = (entry.rekrutmen_tahapan || []).filter((s) => s && s.nama);
+    if (stages.length === 0) {
+      els.tahapanList.innerHTML = "<p class='info-card-summary'>Belum ada rincian tahapan pada seleksi ini.</p>";
+      return;
+    }
+
+    els.tahapanList.innerHTML = stages
+      .map((s) => {
+        const st = getStageStatus(s.tanggal_mulai, s.tanggal_akhir);
+        return `
+          <div class="tahapan-item">
+            <div class="tahapan-item-head">
+              <p class="tahapan-name">${escapeHtml(s.nama)}</p>
+              <span class="tahapan-status ${st.cls}">${st.label}</span>
+            </div>
+            <p class="tahapan-dates">${escapeHtml(formatIndoDate(s.tanggal_mulai))} – ${escapeHtml(formatIndoDate(s.tanggal_akhir))}</p>
+            ${s.link ? `<a class="info-card-link" href="${escapeHtml(s.link)}" target="_blank" rel="noopener noreferrer">Tautan Terkait ↗</a>` : ""}
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  async function openInfoModal() {
+    els.infoModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    if (infoLoaded) return;
+
+    els.tahapanList.innerHTML = "<p class='info-card-summary'>Memuat jadwal resmi BKN...</p>";
+    try {
+      const [tahapanRes, beritaRes, artikelRes] = await Promise.allSettled([
+        fetchStaticOrGlobal("SSCASN_TAHAPAN", "data/tahapan.json"),
+        fetchStaticOrGlobal("SSCASN_BERITA", "data/berita.json"),
+        fetchStaticOrGlobal("SSCASN_ARTIKEL", "data/artikel.json"),
+      ]);
+
+      if (tahapanRes.status === "fulfilled") {
+        tahapanData = tahapanRes.value.data || [];
+        els.tahapanEventSelect.innerHTML = tahapanData
+          .map((ev, idx) => {
+            const label = `${ev.event_nama || "Seleksi"}${ev.rekrutmen_instansi_nama ? ` — ${ev.rekrutmen_instansi_nama}` : ""}`;
+            return `<option value="${idx}">${escapeHtml(label)}</option>`;
+          })
+          .join("");
+        renderTahapanByIndex(0);
+      } else {
+        els.tahapanList.innerHTML = "<p class='info-card-summary'>Gagal memuat data tahapan.</p>";
+      }
+
+      if (beritaRes.status === "fulfilled") {
+        const items = beritaRes.value.data || [];
+        els.beritaList.innerHTML = items.length
+          ? items
+              .map(
+                (b) => `
+                <article class="info-card">
+                  <p class="info-card-meta">${escapeHtml(b.source || "Berita")} · ${escapeHtml(formatIndoDate(b.pubDate))}</p>
+                  <h3 class="info-card-title">${escapeHtml(b.title)}</h3>
+                  <a class="info-card-link" href="${escapeHtml(b.link)}" target="_blank" rel="noopener noreferrer">Baca Selengkapnya ↗</a>
+                </article>
+              `
+              )
+              .join("")
+          : "<p class='info-card-summary'>Belum ada berita terbaru.</p>";
+      }
+
+      if (artikelRes.status === "fulfilled") {
+        const guides = artikelRes.value.data || [];
+        els.artikelList.innerHTML = guides
+          .map(
+            (g) => `
+            <article class="info-card">
+              <p class="info-card-meta">${escapeHtml(g.category || "Panduan")}</p>
+              <h3 class="info-card-title">${escapeHtml(g.title)}</h3>
+              <p class="info-card-summary">${escapeHtml(g.summary)}</p>
+              ${g.link ? `<a class="info-card-link" href="${escapeHtml(g.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(g.linkLabel || "Pelajari")} ↗</a>` : ""}
+            </article>
+          `
+          )
+          .join("");
+      }
+
+      infoLoaded = true;
+    } catch {
+      els.tahapanList.innerHTML = "<p class='info-card-summary'>Gagal memuat pusat informasi.</p>";
+    }
+  }
+
+  function closeInfoModal() {
+    els.infoModal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
   function openModal(id) {
     const item = state.byId.get(id);
     if (!item) return;
@@ -1240,10 +1375,38 @@
       if (e.target === els.compareModal) closeCompareModal();
     });
 
+    els.openInfoBtn.addEventListener("click", openInfoModal);
+    els.mobileOpenInfoBtn.addEventListener("click", () => {
+      closeMobileDrawer();
+      openInfoModal();
+    });
+    els.infoCloseBtn.addEventListener("click", closeInfoModal);
+    els.infoModal.addEventListener("click", (e) => {
+      if (e.target === els.infoModal) closeInfoModal();
+    });
+    els.tahapanEventSelect.addEventListener("change", (e) => {
+      renderTahapanByIndex(Number(e.target.value));
+    });
+    els.infoModal.querySelectorAll("[data-info-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetTab = btn.getAttribute("data-info-tab");
+        els.infoModal.querySelectorAll("[data-info-tab]").forEach((b) => {
+          const active = b.getAttribute("data-info-tab") === targetTab;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        ["tahapan", "berita", "panduan"].forEach((name) => {
+          const panel = document.getElementById(`info-panel-${name}`);
+          if (panel) panel.hidden = name !== targetTab;
+        });
+      });
+    });
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (!els.modal.hidden) closeModal();
         if (!els.compareModal.hidden) closeCompareModal();
+        if (!els.infoModal.hidden) closeInfoModal();
         return;
       }
 
