@@ -4,6 +4,7 @@ import path from "node:path";
 
 const SOURCE_URL = "https://sscasn.bkn.go.id/daftar-formasi/";
 const PORTAL_URL = "https://sscasn.bkn.go.id/";
+const API_EVENT = "https://api-rekrutmen.bkn.go.id/portal/api/event";
 const API_FORMASI = "https://api-rekrutmen.bkn.go.id/portal/api/spf";
 const API_TAHAPAN = "https://api-rekrutmen.bkn.go.id/portal/api/tahapan";
 const RSS_BERITA =
@@ -73,11 +74,30 @@ function writeIfChanged(dataDir, baseName, globalVar, coreData, meta) {
 }
 
 async function updateFormasi(dataDir) {
-  const res = await fetchWithRetry(API_FORMASI, { headers: HEADERS });
-  const raw = await res.json();
-  const rows = Array.isArray(raw.data) ? raw.data : [];
+  const evRes = await fetchWithRetry(API_EVENT, { headers: HEADERS });
+  const evJson = await evRes.json();
+  const events = Array.isArray(evJson.data) ? evJson.data : [];
+  if (events.length === 0) {
+    throw new Error("Event API returned 0 events; keeping existing dataset.");
+  }
+
+  const byId = new Map();
+  for (const ev of events) {
+    if (!ev?.event_id) continue;
+    const res = await fetchWithRetry(`${API_FORMASI}/${ev.event_id}`, { headers: HEADERS });
+    const raw = await res.json();
+    const evRows = Array.isArray(raw.data) ? raw.data : [];
+    console.log(`Fetched ${evRows.length} records for event: ${ev.nama_event || ev.event_id}`);
+    for (const item of evRows) {
+      if (item?.id && !byId.has(item.id)) {
+        byId.set(item.id, item);
+      }
+    }
+  }
+
+  const rows = Array.from(byId.values());
   if (rows.length === 0) {
-    throw new Error("Formasi API returned 0 records; keeping existing dataset.");
+    throw new Error("Formasi API returned 0 records across all events; keeping existing dataset.");
   }
 
   const dict = {};
