@@ -1460,10 +1460,17 @@
     els.resultsSummary.textContent = "Memuat 8.400+ data formasi...";
 
     let payload = window.SSCASN_FORMASI;
+    let statusPayload = window.SSCASN_STATUS || null;
     if (!payload) {
-      const res = await fetch("data/formasi.json");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      payload = await res.json();
+      const [formasiRes, statusRes] = await Promise.all([
+        fetch("data/formasi.json"),
+        fetch("data/status.json").catch(() => null),
+      ]);
+      if (!formasiRes.ok) throw new Error(`HTTP ${formasiRes.status}`);
+      payload = await formasiRes.json();
+      if (statusRes && statusRes.ok) {
+        statusPayload = await statusRes.json().catch(() => null);
+      }
     }
 
     state.persyaratanDict = payload.persyaratan_dict || {};
@@ -1495,12 +1502,16 @@
       return enriched;
     });
 
-    if (payload.collected_at) {
-      const dt = new Date(payload.collected_at);
-      els.statCollectedAt.textContent = `Diperbarui ${dt.toLocaleString("id-ID", {
+    const fmtShort = (iso) =>
+      new Date(iso).toLocaleString("id-ID", {
         dateStyle: "medium",
         timeStyle: "short",
-      })}`;
+      });
+
+    if (payload.collected_at && statusPayload?.checked_at) {
+      els.statCollectedAt.textContent = `Data ${fmtShort(payload.collected_at)} · Dicek ${fmtShort(statusPayload.checked_at)}`;
+    } else if (payload.collected_at) {
+      els.statCollectedAt.textContent = `Diperbarui ${fmtShort(payload.collected_at)}`;
     } else {
       els.statCollectedAt.textContent = "Data lokal siap digunakan";
     }

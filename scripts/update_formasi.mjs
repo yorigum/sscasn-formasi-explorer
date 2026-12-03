@@ -204,6 +204,18 @@ async function main() {
     await runFeed("berita", () => updateBerita(dataDir)),
   ];
 
+  const statusPayload = {
+    checked_at: new Date().toISOString(),
+    feeds: Object.fromEntries(results.map((r) => [r.name, r.status])),
+  };
+  const statusStr = JSON.stringify(statusPayload);
+  fs.writeFileSync(path.join(dataDir, "status.json"), statusStr, "utf8");
+  fs.writeFileSync(
+    path.join(dataDir, "status.js"),
+    `window.SSCASN_STATUS = ${statusStr};\n`,
+    "utf8"
+  );
+
   if (process.env.GITHUB_STEP_SUMMARY) {
     const lines = [
       "### SSCASN Data Sync Summary",
