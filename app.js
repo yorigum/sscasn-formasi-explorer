@@ -191,12 +191,20 @@
     }
   }
 
+  const REGION_MATCHERS = REGION_RULES.map(([code, keywords]) => ({
+    code,
+    keywords,
+    patterns: keywords.map((kw) => ({
+      kw,
+      re: new RegExp(`\\b${kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i"),
+    })),
+  }));
+
   function resolveRegionCode(lokasi) {
     if (!lokasi) return "PUSAT";
-    const lower = lokasi.toLowerCase();
-    for (const [code, keywords] of REGION_RULES) {
-      for (const kw of keywords) {
-        if (lower.includes(kw)) return code;
+    for (const group of REGION_MATCHERS) {
+      for (const p of group.patterns) {
+        if (p.re.test(lokasi)) return group.code;
       }
     }
     return "PUSAT";
@@ -208,12 +216,11 @@
     if (kabMatch) return kabMatch[1].trim();
 
     if (regionCode && regionCode !== "PUSAT") {
-      const rule = REGION_RULES.find(([c]) => c === regionCode);
-      if (rule) {
-        const lower = lokasi.toLowerCase();
-        for (const kw of rule[1]) {
-          if (lower.includes(kw)) {
-            return kw.replace(/\b\w/g, (ch) => ch.toUpperCase());
+      const group = REGION_MATCHERS.find((g) => g.code === regionCode);
+      if (group) {
+        for (const p of group.patterns) {
+          if (p.re.test(lokasi)) {
+            return p.kw.replace(/\b\w/g, (ch) => ch.toUpperCase());
           }
         }
       }
