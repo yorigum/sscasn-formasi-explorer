@@ -21,6 +21,9 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Run unit tests
+        run: node --test tests/utils.test.mjs
+
       - name: Fetch latest SSCASN formasi
         run: node scripts/update_formasi.mjs
 

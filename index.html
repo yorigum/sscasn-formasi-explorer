@@ -97,11 +97,11 @@
   <div id="mobile-drawer" class="mobile-overlay" aria-hidden="true">
     <div class="mobile-overlay-content">
       <p class="mobile-overlay-label">Filter Tampilan</p>
-      <button type="button" class="mobile-nav-link is-active" data-flag-tab="all">Semua Formasi</button>
-      <button type="button" class="mobile-nav-link" data-flag-tab="flagged">Semua Ditandai</button>
-      <button type="button" class="mobile-nav-link" data-flag-tab="priority">Prioritas Utama</button>
-      <button type="button" class="mobile-nav-link" data-flag-tab="target">Target Lamaran</button>
-      <button type="button" class="mobile-nav-link" data-flag-tab="ignored">Diabaikan</button>
+      <button type="button" class="mobile-nav-link is-active" data-flag-tab="all"><span>Semua Formasi</span><span class="pill-count" data-sync-count="all">0</span></button>
+      <button type="button" class="mobile-nav-link" data-flag-tab="flagged"><span>Semua Ditandai</span><span class="pill-count" data-sync-count="flagged">0</span></button>
+      <button type="button" class="mobile-nav-link" data-flag-tab="priority"><span>Prioritas Utama</span><span class="pill-count" data-sync-count="priority">0</span></button>
+      <button type="button" class="mobile-nav-link" data-flag-tab="target"><span>Target Lamaran</span><span class="pill-count" data-sync-count="target">0</span></button>
+      <button type="button" class="mobile-nav-link" data-flag-tab="ignored"><span>Diabaikan</span><span class="pill-count" data-sync-count="ignored">0</span></button>
       <button type="button" id="mobile-open-info-btn" class="mobile-nav-link">Jadwal &amp; Info</button>
     </div>
   </div>
@@ -195,6 +195,33 @@
             </div>
           </div>
 
+          <div class="profile-quick-row">
+            <div class="facet-group profile-edu-group">
+              <label for="filter-edu" class="field-label">Pendidikan / Jurusan (Syarat Utama)</label>
+              <input
+                type="search"
+                id="filter-edu"
+                class="select-control input-control"
+                list="edu-options"
+                placeholder="Ketik jurusan Anda (mis. S-1 INFORMATIKA)"
+                autocomplete="off"
+              />
+              <datalist id="edu-options"></datalist>
+            </div>
+
+            <div class="facet-group profile-age-group">
+              <label for="profile-age" class="field-label">Usia (Tahun)</label>
+              <input
+                type="number"
+                id="profile-age"
+                class="select-control input-control"
+                min="17"
+                max="65"
+                placeholder="Mis. 27"
+              />
+            </div>
+          </div>
+
           <div class="advanced-toggle-row">
             <button
               type="button"
@@ -250,31 +277,6 @@
               />
               <datalist id="lokasi-options"></datalist>
             </div>
-
-            <div class="facet-group">
-              <label for="filter-edu" class="field-label">Pendidikan / Jurusan</label>
-              <input
-                type="search"
-                id="filter-edu"
-                class="select-control input-control"
-                list="edu-options"
-                placeholder="Ketik jurusan (mis. S-1 INFORMATIKA)"
-                autocomplete="off"
-              />
-              <datalist id="edu-options"></datalist>
-            </div>
-
-            <div class="facet-group">
-              <label for="profile-age" class="field-label">Usia Anda (Tahun)</label>
-              <input
-                type="number"
-                id="profile-age"
-                class="select-control input-control"
-                min="17"
-                max="65"
-                placeholder="Contoh: 27"
-              />
-            </div>
           </div>
 
           <div class="controls-footer">
@@ -321,13 +323,60 @@
                     </svg>
                   </span>
                 </button>
-                <button type="button" id="export-json-btn" class="btn-secondary" title="Unduh backup flag, catatan, dan checklist sebagai JSON">
-                  Backup JSON
-                </button>
-                <button type="button" id="import-json-btn" class="btn-secondary" title="Pulihkan backup JSON dari perangkat lain">
-                  Import JSON
-                </button>
+                <details class="backup-menu" id="backup-menu">
+                  <summary class="btn-secondary backup-menu-summary">Backup / Pulihkan ▾</summary>
+                  <div class="backup-menu-panel">
+                    <button type="button" id="export-json-btn" class="btn-secondary" title="Unduh backup flag, catatan, dan checklist sebagai JSON">
+                      Backup JSON
+                    </button>
+                    <button type="button" id="import-json-btn" class="btn-secondary" title="Pulihkan backup JSON dari perangkat lain">
+                      Import JSON
+                    </button>
+                  </div>
+                </details>
                 <input type="file" id="import-json-input" accept="application/json,.json" hidden />
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-analytics">
+            <div class="controls-analytics-bar">
+              <div>
+                <p class="analytics-eyebrow">Insight Data Langsung</p>
+                <div class="controls-analytics-heading">
+                  <h2 class="controls-analytics-title">Statistik Formasi</h2>
+                  <p class="analytics-subtitle" id="analytics-subtitle">Menghitung ringkasan data...</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                id="toggle-analytics-btn"
+                class="btn-secondary"
+                aria-expanded="false"
+                aria-controls="analytics-body"
+              >
+                Tampilkan Statistik
+              </button>
+            </div>
+
+            <div id="analytics-body" class="analytics-grid" hidden>
+              <div class="analytics-panel">
+                <h3 class="analytics-panel-title">Top 5 Instansi (Kuota Terbanyak)</h3>
+                <p class="analytics-hint">Klik instansi untuk langsung menyaring daftar di bawah</p>
+                <div id="analytics-top-agencies" class="bar-list"></div>
+              </div>
+
+              <div class="analytics-panel">
+                <h3 class="analytics-panel-title">Komposisi Pengadaan &amp; Syarat</h3>
+                <p class="analytics-hint">Klik jenis pengadaan untuk menyaring</p>
+                <div id="analytics-pengadaan" class="bar-list"></div>
+                <div class="analytics-mini-stats" id="analytics-req-summary"></div>
+              </div>
+
+              <div class="analytics-panel">
+                <h3 class="analytics-panel-title">Sebaran Penghasilan Maksimum</h3>
+                <p class="analytics-hint" id="analytics-salary-note">Distribusi formasi yang mencantumkan gaji</p>
+                <div id="analytics-salary" class="bar-list"></div>
               </div>
             </div>
           </div>
@@ -354,15 +403,15 @@
                 type="button"
                 id="toggle-map-btn"
                 class="btn-secondary"
-                aria-expanded="true"
+                aria-expanded="false"
                 aria-controls="map-body"
               >
-                Sembunyikan Peta
+                Tampilkan Peta
               </button>
             </div>
           </div>
 
-          <div id="map-body" class="map-body">
+          <div id="map-body" class="map-body" hidden>
             <div class="map-left-col">
               <div class="map-canvas-wrap">
                 <svg id="indonesia-map-svg" class="indonesia-map-svg" role="img" aria-label="Peta interaktif sebaran formasi CPNS dan PPPK Indonesia"></svg>
@@ -396,7 +445,7 @@
       </div>
     </section>
 
-    <!-- Landing Page Vertical Line-Chart Timeline -->
+    <!-- Landing Page Horizontal Historical Timeline (Minimized by default) -->
     <section id="timeline-section" class="timeline-section reveal-on-scroll" aria-label="Timeline Pelaksanaan Seleksi">
       <div class="bezel-shell">
         <div class="bezel-core timeline-core">
@@ -412,61 +461,16 @@
                 type="button"
                 id="toggle-timeline-btn"
                 class="btn-secondary"
-                aria-expanded="true"
+                aria-expanded="false"
                 aria-controls="timeline-body"
               >
-                Minimize
+                Tampilkan Timeline
               </button>
             </div>
           </div>
 
-          <div id="timeline-body" class="timeline-body">
-            <div id="landing-timeline-list" class="v-timeline"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Live Visitor Data Analytics Section -->
-    <section class="analytics-section reveal-on-scroll" aria-label="Statistik dan Insight Formasi">
-      <div class="bezel-shell">
-        <div class="bezel-core analytics-core">
-          <div class="analytics-header">
-            <div>
-              <p class="analytics-eyebrow">Insight Data Langsung</p>
-              <h2 class="analytics-title">Statistik Formasi</h2>
-              <p class="analytics-subtitle" id="analytics-subtitle">Menghitung ringkasan data...</p>
-            </div>
-            <button
-              type="button"
-              id="toggle-analytics-btn"
-              class="btn-secondary"
-              aria-expanded="true"
-              aria-controls="analytics-body"
-            >
-              Sembunyikan Statistik
-            </button>
-          </div>
-
-          <div id="analytics-body" class="analytics-grid">
-            <div class="analytics-panel">
-              <h3 class="analytics-panel-title">Top 5 Instansi (Kuota Terbanyak)</h3>
-              <p class="analytics-hint">Klik instansi untuk langsung menyaring daftar di bawah</p>
-              <div id="analytics-top-agencies" class="bar-list"></div>
-            </div>
-
-            <div class="analytics-panel">
-              <h3 class="analytics-panel-title">Komposisi Pengadaan &amp; Syarat</h3>
-              <p class="analytics-hint">Klik jenis pengadaan untuk menyaring</p>
-              <div id="analytics-pengadaan" class="bar-list"></div>
-              <div class="analytics-mini-stats" id="analytics-req-summary"></div>
-            </div>
-
-            <div class="analytics-panel">
-              <h3 class="analytics-panel-title">Sebaran Penghasilan Maksimum</h3>
-              <p class="analytics-hint" id="analytics-salary-note">Distribusi formasi yang mencantumkan gaji</p>
-              <div id="analytics-salary" class="bar-list"></div>
-            </div>
+          <div id="timeline-body" class="timeline-body" hidden>
+            <div id="landing-timeline-list" class="h-timeline-wrap"></div>
           </div>
         </div>
       </div>
@@ -477,11 +481,85 @@
       <div id="active-filter-chips" class="active-filter-chips" hidden></div>
       <div class="results-toolbar">
         <p id="results-summary" class="results-summary">Menyiapkan data...</p>
-        <div class="pagination-controls" id="pagination-top"></div>
+        <div class="results-toolbar-right">
+          <div class="view-mode-switch" role="group" aria-label="Mode tampilan daftar">
+            <button type="button" class="view-mode-btn is-active" data-view-mode="grid" aria-pressed="true">Grid</button>
+            <button type="button" class="view-mode-btn" data-view-mode="split" aria-pressed="false">List + Detail</button>
+          </div>
+          <div class="pagination-controls" id="pagination-top"></div>
+        </div>
       </div>
 
-      <!-- Cards Grid -->
-      <div id="cards-grid" class="cards-grid"></div>
+      <!-- Cards Grid & Optional Split Detail Workspace -->
+      <div id="results-workspace" class="results-workspace">
+        <div id="cards-grid" class="cards-grid"></div>
+        <aside id="split-detail-pane" class="bezel-shell split-detail-pane" hidden aria-label="Detail formasi terpilih">
+          <div class="bezel-core modal-core split-detail-core">
+            <div class="modal-header">
+              <div>
+                <p class="modal-eyebrow" id="split-event">—</p>
+                <h2 class="modal-title" id="split-title">—</h2>
+                <p class="modal-subtitle" id="split-agency">—</p>
+              </div>
+              <button type="button" id="split-compare-btn" class="compare-toggle-btn">Bandingkan</button>
+            </div>
+
+            <div class="modal-body split-detail-body">
+              <div class="modal-flag-panel">
+                <div class="flag-buttons-row" role="group" aria-label="Tandai formasi ini">
+                  <button type="button" class="flag-choice" data-modal-flag="priority">Prioritas</button>
+                  <button type="button" class="flag-choice" data-modal-flag="target">Target</button>
+                  <button type="button" class="flag-choice" data-modal-flag="ignored">Abaikan</button>
+                  <button type="button" class="flag-choice flag-clear" data-modal-flag="">Hapus Flag</button>
+                </div>
+                <div class="note-wrap">
+                  <label for="split-note-input" class="field-label">Catatan Pribadi</label>
+                  <textarea
+                    id="split-note-input"
+                    class="note-input"
+                    rows="2"
+                    placeholder="Tulis catatan singkat (misal: berkas STR, tenggat, pertimbangan lokasi)..."
+                  ></textarea>
+                </div>
+              </div>
+
+              <div class="detail-specs-grid" id="split-specs"></div>
+
+              <div class="detail-block" id="split-jobdesc-block" hidden>
+                <h3 class="detail-heading">Uraian Tugas</h3>
+                <p class="detail-text" id="split-jobdesc"></p>
+              </div>
+
+              <div class="detail-block">
+                <div class="req-header-row">
+                  <h3 class="detail-heading">Checklist Berkas &amp; Persyaratan</h3>
+                  <span id="split-req-progress" class="req-progress">0/0 siap</span>
+                </div>
+                <ul class="req-list req-checklist" id="split-requirements"></ul>
+              </div>
+            </div>
+
+            <div class="modal-footer modal-footer-split">
+              <button type="button" id="split-copy-link-btn" class="btn-secondary">
+                Salin Tautan Formasi
+              </button>
+              <a
+                href="https://sscasn.bkn.go.id/daftar-formasi/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-primary group"
+              >
+                <span>Buka Portal SSCASN</span>
+                <span class="btn-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 17L17 7M9 7h8v8"></path>
+                  </svg>
+                </span>
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
 
       <!-- Empty State -->
       <div id="empty-state" class="bezel-shell empty-shell" hidden>
@@ -644,9 +722,15 @@
         </div>
 
         <div class="info-tabs-bar" role="tablist">
-          <button type="button" class="nav-pill is-active" data-info-tab="tahapan" role="tab" aria-selected="true">Jadwal Tahapan</button>
-          <button type="button" class="nav-pill" data-info-tab="berita" role="tab" aria-selected="false">Berita Terkini</button>
-          <button type="button" class="nav-pill" data-info-tab="panduan" role="tab" aria-selected="false">Panduan &amp; Tautan</button>
+          <button type="button" class="nav-pill is-active" data-info-tab="tahapan" role="tab" aria-selected="true">
+            Jadwal Tahapan <span class="pill-count" id="info-count-tahapan">0</span>
+          </button>
+          <button type="button" class="nav-pill" data-info-tab="berita" role="tab" aria-selected="false">
+            Berita Terkini <span class="pill-count" id="info-count-berita">0</span>
+          </button>
+          <button type="button" class="nav-pill" data-info-tab="panduan" role="tab" aria-selected="false">
+            Panduan &amp; Tautan <span class="pill-count" id="info-count-panduan">0</span>
+          </button>
         </div>
 
         <div class="modal-body">
@@ -655,7 +739,8 @@
               <label for="tahapan-event-select" class="field-label">Pilih Seleksi / Instansi</label>
               <select id="tahapan-event-select" class="select-control"></select>
             </div>
-            <div id="tahapan-list" class="tahapan-list"></div>
+            <div id="tahapan-summary" class="h-timeline-summary info-tahapan-summary" hidden></div>
+            <div id="tahapan-list" class="v-timeline"></div>
           </div>
 
           <div id="info-panel-berita" class="info-panel" hidden>
@@ -667,12 +752,12 @@
             <div class="official-links-block">
               <h3 class="detail-heading">Tautan Resmi BKN</h3>
               <div class="official-links-grid">
-                <a href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener noreferrer" class="btn-secondary">Portal Utama SSCASN</a>
-                <a href="https://daftar-sscasn.bkn.go.id/akun" target="_blank" rel="noopener noreferrer" class="btn-secondary">Buat Akun</a>
-                <a href="https://daftar-sscasn.bkn.go.id/login" target="_blank" rel="noopener noreferrer" class="btn-secondary">Masuk Pelamar</a>
-                <a href="https://sscasn.bkn.go.id/faq" target="_blank" rel="noopener noreferrer" class="btn-secondary">FAQ Resmi</a>
-                <a href="https://sscasn.bkn.go.id/dasar-hukum" target="_blank" rel="noopener noreferrer" class="btn-secondary">Dasar Hukum</a>
-                <a href="https://helpdesk-sscasn.bkn.go.id" target="_blank" rel="noopener noreferrer" class="btn-secondary">Helpdesk BKN</a>
+                <a href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener noreferrer" class="official-link-card"><span>Portal Utama SSCASN</span><span aria-hidden="true">↗</span></a>
+                <a href="https://daftar-sscasn.bkn.go.id/akun" target="_blank" rel="noopener noreferrer" class="official-link-card"><span>Buat Akun</span><span aria-hidden="true">↗</span></a>
+                <a href="https://daftar-sscasn.bkn.go.id/login" target="_blank" rel="noopener noreferrer" class="official-link-card"><span>Masuk Pelamar</span><span aria-hidden="true">↗</span></a>
+                <a href="https://sscasn.bkn.go.id/faq" target="_blank" rel="noopener noreferrer" class="official-link-card"><span>FAQ Resmi</span><span aria-hidden="true">↗</span></a>
+                <a href="https://sscasn.bkn.go.id/dasar-hukum" target="_blank" rel="noopener noreferrer" class="official-link-card"><span>Dasar Hukum</span><span aria-hidden="true">↗</span></a>
+                <a href="https://helpdesk-sscasn.bkn.go.id" target="_blank" rel="noopener noreferrer" class="official-link-card"><span>Helpdesk BKN</span><span aria-hidden="true">↗</span></a>
               </div>
             </div>
           </div>
@@ -706,6 +791,7 @@
     }
   </script>
   <script src="data/indonesia-map.js"></script>
+  <script src="utils.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
