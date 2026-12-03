@@ -2138,3 +2138,118 @@ body {
     max-height: 260px;
   }
 }
+
+/* ==========================================================================
+   Active-Phase Strip & Visual Execution Timeline
+   ========================================================================== */
+
+.active-phase-strip {
+  appearance: none;
+  border: 0;
+  margin-top: 20px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  box-shadow: inset 0 0 0 1px var(--bezel-ring), var(--core-shadow);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 350ms var(--ease-fluid), box-shadow 350ms var(--ease-fluid);
+}
+
+.active-phase-strip[hidden] {
+  display: none;
+}
+
+.active-phase-strip:hover {
+  transform: translateY(-1px);
+  box-shadow: inset 0 0 0 1.5px var(--accent), var(--core-shadow);
+}
+
+.phase-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.phase-text {
+  color: var(--ink-secondary);
+}
+
+.phase-text strong {
+  color: var(--ink);
+}
+
+.phase-cta {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.timeline-axis {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: var(--surface-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+}
+
+.timeline-axis-today {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.timeline-track {
+  position: relative;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--bezel-ring);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.timeline-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  min-width: 6px;
+}
+
+.timeline-bar.is-active {
+  background: var(--accent);
+}
+
+.timeline-bar.is-upcoming {
+  background: var(--flag-priority);
+  opacity: 0.75;
+}
+
+.timeline-bar.is-done {
+  background: var(--ink-muted);
+  opacity: 0.45;
+}
+
+.timeline-today-pin {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink);
+  z-index: 2;
+}

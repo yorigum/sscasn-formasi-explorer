@@ -145,6 +145,9 @@
     mapDetailHint: document.getElementById("map-detail-hint"),
     mapDetailList: document.getElementById("map-detail-list"),
     mapResetRegionBtn: document.getElementById("map-reset-region-btn"),
+
+    activePhaseStrip: document.getElementById("active-phase-strip"),
+    activePhaseText: document.getElementById("active-phase-text"),
   };
 
   const REGION_RULES = [
@@ -1116,6 +1119,7 @@
 
   let infoLoaded = false;
   let tahapanData = [];
+  let defaultTahapanIdx = 0;
 
   async function fetchStaticOrGlobal(globalKey, jsonPath) {
     if (window[globalKey]) return window[globalKey];
@@ -1124,19 +1128,28 @@
     return res.json();
   }
 
+  function parseDateMs(raw) {
+    if (!raw) return null;
+    const ms = new Date(String(raw).replace(" ", "T")).getTime();
+    return Number.isFinite(ms) ? ms : null;
+  }
+
   function formatIndoDate(raw) {
-    if (!raw) return "—";
-    const dt = new Date(String(raw).replace(" ", "T"));
-    if (Number.isNaN(dt.getTime())) return String(raw);
-    return dt.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+    const ms = parseDateMs(raw);
+    if (ms === null) return "—";
+    return new Date(ms).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
   }
 
   function getStageStatus(startRaw, endRaw) {
     const now = Date.now();
-    const start = startRaw ? new Date(String(startRaw).replace(" ", "T")).getTime() : 0;
-    const end = endRaw ? new Date(String(endRaw).replace(" ", "T")).getTime() : 0;
-    if (start && end && now >= start && now <= end) return { label: "Sedang Berlangsung", cls: "is-active" };
-    if (start && now < start) return { label: "Akan Datang", cls: "is-upcoming" };
+    const start = parseDateMs(startRaw);
+    const end = parseDateMs(endRaw);
+    if (start !== null && end !== null && now >= start && now <= end) {
+      const daysLeft = Math.max(0, Math.ceil((end - now) / 86400000));
+      const suffix = daysLeft === 0 ? "Hari terakhir" : `Sisa ${daysLeft} hari`;
+      return { label: `Sedang Berlangsung · ${suffix}`, cls: "is-active" };
+    }
+    if (start !== null && now < start) return { label: "Akan Datang", cls: "is-upcoming" };
     return { label: "Selesai", cls: "is-done" };
   }
 
@@ -1153,21 +1166,96 @@
       return;
     }
 
-    els.tahapanList.innerHTML = stages
-      .map((s) => {
-        const st = getStageStatus(s.tanggal_mulai, s.tanggal_akhir);
-        return `
-          <div class="tahapan-item">
-            <div class="tahapan-item-head">
-              <p class="tahapan-name">${escapeHtml(s.nama)}</p>
-              <span class="tahapan-status ${st.cls}">${st.label}</span>
+    const now = Date.now();
+    let minStart = Infinity;
+    let maxEnd = -Infinity;
+    for (const s of stages) {
+      const st = parseDateMs(s.tanggal_mulai);
+      const en = parseDateMs(s.tanggal_akhir);
+      if (st !== null && st < minStart) minStart = st;
+      if (en !== null && en > maxEnd) maxEnd = en;
+    }
+    const span = maxEnd > minStart ? maxEnd - minStart : 1;
+    const hasSpan = Number.isFinite(minStart) && Number.isFinite(maxEnd) && maxEnd > minStart;
+    const todayPct = hasSpan && now >= minStart && now <= maxEnd
+      ? Math.max(0, Math.min(100, ((now - minStart) / span) * 100))
+      : null;
+
+    const axisHtml = hasSpan
+      ? `<div class="timeline-axis">
+          <span>${escapeHtml(formatIndoDate(minStart))}</span>
+          <span class="timeline-axis-today">${todayPct !== null ? "● Hari Ini" : "Linimasa Seleksi"}</span>
+          <span>${escapeHtml(formatIndoDate(maxEnd))}</span>
+        </div>`
+      : "";
+
+    els.tahapanList.innerHTML =
+      axisHtml +
+      stages
+        .map((s) => {
+          const st = getStageStatus(s.tanggal_mulai, s.tanggal_akhir);
+          const sMs = parseDateMs(s.tanggal_mulai);
+          const eMs = parseDateMs(s.tanggal_akhir);
+          let barHtml = "";
+          if (hasSpan && sMs !== null && eMs !== null && eMs >= sMs) {
+            const leftPct = Math.max(0, Math.min(98, ((sMs - minStart) / span) * 100));
+            const widthPct = Math.max(2, Math.min(100 - leftPct, ((eMs - sMs) / span) * 100));
+            barHtml = `
+              <div class="timeline-track">
+                <div class="timeline-bar ${st.cls}" style="left:${leftPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%"></div>
+                ${todayPct !== null ? `<div class="timeline-today-pin" style="left:${todayPct.toFixed(1)}%" title="Hari Ini"></div>` : ""}
+              </div>
+            `;
+          }
+          return `
+            <div class="tahapan-item">
+              <div class="tahapan-item-head">
+                <p class="tahapan-name">${escapeHtml(s.nama)}</p>
+                <span class="tahapan-status ${st.cls}">${st.label}</span>
+              </div>
+              <p class="tahapan-dates">${escapeHtml(formatIndoDate(s.tanggal_mulai))} – ${escapeHtml(formatIndoDate(s.tanggal_akhir))}</p>
+              ${barHtml}
+              ${s.link ? `<a class="info-card-link" href="${escapeHtml(s.link)}" target="_blank" rel="noopener noreferrer">Tautan Terkait ↗</a>` : ""}
             </div>
-            <p class="tahapan-dates">${escapeHtml(formatIndoDate(s.tanggal_mulai))} – ${escapeHtml(formatIndoDate(s.tanggal_akhir))}</p>
-            ${s.link ? `<a class="info-card-link" href="${escapeHtml(s.link)}" target="_blank" rel="noopener noreferrer">Tautan Terkait ↗</a>` : ""}
-          </div>
-        `;
-      })
-      .join("");
+          `;
+        })
+        .join("");
+  }
+
+  async function loadActivePhaseStrip() {
+    if (!els.activePhaseStrip) return;
+    try {
+      const payload = await fetchStaticOrGlobal("SSCASN_TAHAPAN", "data/tahapan.json");
+      const list = payload?.data || [];
+      if (list.length === 0) return;
+
+      const now = Date.now();
+      let foundIdx = list.findIndex((ev) => (ev.event_nama || "").includes("Nasional"));
+      if (foundIdx < 0) foundIdx = 0;
+
+      const ev = list[foundIdx];
+      const stages = (ev.rekrutmen_tahapan || []).filter((s) => s && s.nama);
+      const activeStages = stages.filter((s) => {
+        const st = parseDateMs(s.tanggal_mulai);
+        const en = parseDateMs(s.tanggal_akhir);
+        return st !== null && en !== null && now >= st && now <= en;
+      });
+
+      const pick = activeStages[activeStages.length - 1] || stages[0];
+      if (!pick) return;
+
+      defaultTahapanIdx = foundIdx;
+      tahapanData = list;
+
+      const endMs = parseDateMs(pick.tanggal_akhir);
+      const daysLeft = endMs !== null && endMs >= now ? Math.ceil((endMs - now) / 86400000) : null;
+      const countdown = daysLeft !== null ? ` · Berakhir ${daysLeft === 0 ? "hari ini" : `${daysLeft} hari lagi`}` : "";
+
+      els.activePhaseText.innerHTML = `Fase aktif: <strong>${escapeHtml(pick.nama)}</strong> (${escapeHtml(ev.event_nama || "CASN 2026")})${escapeHtml(countdown)}`;
+      els.activePhaseStrip.hidden = false;
+    } catch {
+      // Ignore optional strip errors
+    }
   }
 
   async function openInfoModal() {
@@ -1191,7 +1279,8 @@
             return `<option value="${idx}">${escapeHtml(label)}</option>`;
           })
           .join("");
-        renderTahapanByIndex(0);
+        els.tahapanEventSelect.value = String(defaultTahapanIdx);
+        renderTahapanByIndex(defaultTahapanIdx);
       } else {
         els.tahapanList.innerHTML = "<p class='info-card-summary'>Gagal memuat data tahapan.</p>";
       }
@@ -1839,6 +1928,7 @@
     });
 
     els.openInfoBtn.addEventListener("click", openInfoModal);
+    els.activePhaseStrip?.addEventListener("click", openInfoModal);
     els.mobileOpenInfoBtn.addEventListener("click", () => {
       closeMobileDrawer();
       openInfoModal();
@@ -1991,6 +2081,7 @@
     if (deepLinkId && state.byId.has(deepLinkId)) {
       openModal(deepLinkId);
     }
+    loadActivePhaseStrip();
   }
 
   function initAdvancedToggle() {
