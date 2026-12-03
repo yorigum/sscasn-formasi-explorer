@@ -148,6 +148,12 @@
 
     activePhaseStrip: document.getElementById("active-phase-strip"),
     activePhaseText: document.getElementById("active-phase-text"),
+    timelineSection: document.getElementById("timeline-section"),
+    landingTimelineSubtitle: document.getElementById("landing-timeline-subtitle"),
+    landingTahapanSelect: document.getElementById("landing-tahapan-select"),
+    toggleTimelineBtn: document.getElementById("toggle-timeline-btn"),
+    timelineBody: document.getElementById("timeline-body"),
+    landingTimelineList: document.getElementById("landing-timeline-list"),
   };
 
   const REGION_RULES = [
@@ -1153,77 +1159,53 @@
     return { label: "Selesai", cls: "is-done" };
   }
 
-  function renderTahapanByIndex(idx) {
-    const entry = tahapanData[idx];
+  function renderVerticalTimeline(containerEl, entry) {
+    if (!containerEl) return;
     if (!entry) {
-      els.tahapanList.innerHTML = "<p class='info-card-summary'>Jadwal tahapan belum tersedia.</p>";
+      containerEl.innerHTML = "<p class='info-card-summary'>Jadwal tahapan belum tersedia.</p>";
       return;
     }
 
     const stages = (entry.rekrutmen_tahapan || []).filter((s) => s && s.nama);
     if (stages.length === 0) {
-      els.tahapanList.innerHTML = "<p class='info-card-summary'>Belum ada rincian tahapan pada seleksi ini.</p>";
+      containerEl.innerHTML = "<p class='info-card-summary'>Belum ada rincian tahapan pada seleksi ini.</p>";
       return;
     }
 
-    const now = Date.now();
-    let minStart = Infinity;
-    let maxEnd = -Infinity;
-    for (const s of stages) {
-      const st = parseDateMs(s.tanggal_mulai);
-      const en = parseDateMs(s.tanggal_akhir);
-      if (st !== null && st < minStart) minStart = st;
-      if (en !== null && en > maxEnd) maxEnd = en;
-    }
-    const span = maxEnd > minStart ? maxEnd - minStart : 1;
-    const hasSpan = Number.isFinite(minStart) && Number.isFinite(maxEnd) && maxEnd > minStart;
-    const todayPct = hasSpan && now >= minStart && now <= maxEnd
-      ? Math.max(0, Math.min(100, ((now - minStart) / span) * 100))
-      : null;
+    containerEl.innerHTML = stages
+      .map((s) => {
+        const st = getStageStatus(s.tanggal_mulai, s.tanggal_akhir);
+        const sMs = parseDateMs(s.tanggal_mulai);
+        const eMs = parseDateMs(s.tanggal_akhir);
+        const durDays =
+          sMs !== null && eMs !== null && eMs >= sMs
+            ? Math.max(1, Math.round((eMs - sMs) / 86400000) + 1)
+            : null;
+        const durText = durDays !== null ? ` · ${durDays} hari` : "";
 
-    const axisHtml = hasSpan
-      ? `<div class="timeline-axis">
-          <span>${escapeHtml(formatIndoDate(minStart))}</span>
-          <span class="timeline-axis-today">${todayPct !== null ? "● Hari Ini" : "Linimasa Seleksi"}</span>
-          <span>${escapeHtml(formatIndoDate(maxEnd))}</span>
-        </div>`
-      : "";
-
-    els.tahapanList.innerHTML =
-      axisHtml +
-      stages
-        .map((s) => {
-          const st = getStageStatus(s.tanggal_mulai, s.tanggal_akhir);
-          const sMs = parseDateMs(s.tanggal_mulai);
-          const eMs = parseDateMs(s.tanggal_akhir);
-          let barHtml = "";
-          if (hasSpan && sMs !== null && eMs !== null && eMs >= sMs) {
-            const leftPct = Math.max(0, Math.min(98, ((sMs - minStart) / span) * 100));
-            const widthPct = Math.max(2, Math.min(100 - leftPct, ((eMs - sMs) / span) * 100));
-            barHtml = `
-              <div class="timeline-track">
-                <div class="timeline-bar ${st.cls}" style="left:${leftPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%"></div>
-                ${todayPct !== null ? `<div class="timeline-today-pin" style="left:${todayPct.toFixed(1)}%" title="Hari Ini"></div>` : ""}
-              </div>
-            `;
-          }
-          return `
-            <div class="tahapan-item">
-              <div class="tahapan-item-head">
-                <p class="tahapan-name">${escapeHtml(s.nama)}</p>
+        return `
+          <div class="v-node ${st.cls}">
+            <span class="v-dot" aria-hidden="true"></span>
+            <div class="v-card">
+              <div class="v-head">
+                <p class="v-title">${escapeHtml(s.nama)}</p>
                 <span class="tahapan-status ${st.cls}">${st.label}</span>
               </div>
-              <p class="tahapan-dates">${escapeHtml(formatIndoDate(s.tanggal_mulai))} – ${escapeHtml(formatIndoDate(s.tanggal_akhir))}</p>
-              ${barHtml}
+              <p class="v-meta">${escapeHtml(formatIndoDate(s.tanggal_mulai))} – ${escapeHtml(formatIndoDate(s.tanggal_akhir))}${escapeHtml(durText)}</p>
               ${s.link ? `<a class="info-card-link" href="${escapeHtml(s.link)}" target="_blank" rel="noopener noreferrer">Tautan Terkait ↗</a>` : ""}
             </div>
-          `;
-        })
-        .join("");
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function renderTahapanByIndex(idx) {
+    renderVerticalTimeline(els.tahapanList, tahapanData[idx]);
   }
 
   async function loadActivePhaseStrip() {
-    if (!els.activePhaseStrip) return;
+    if (!els.activePhaseStrip && !els.landingTimelineList) return;
     try {
       const payload = await fetchStaticOrGlobal("SSCASN_TAHAPAN", "data/tahapan.json");
       const list = payload?.data || [];
@@ -1232,6 +1214,20 @@
       const now = Date.now();
       let foundIdx = list.findIndex((ev) => (ev.event_nama || "").includes("Nasional"));
       if (foundIdx < 0) foundIdx = 0;
+
+      defaultTahapanIdx = foundIdx;
+      tahapanData = list;
+
+      if (els.landingTahapanSelect) {
+        els.landingTahapanSelect.innerHTML = list
+          .map((ev, idx) => {
+            const label = `${ev.event_nama || "Seleksi"}${ev.rekrutmen_instansi_nama ? ` — ${ev.rekrutmen_instansi_nama}` : ""}`;
+            return `<option value="${idx}">${escapeHtml(label)}</option>`;
+          })
+          .join("");
+        els.landingTahapanSelect.value = String(foundIdx);
+        renderVerticalTimeline(els.landingTimelineList, list[foundIdx]);
+      }
 
       const ev = list[foundIdx];
       const stages = (ev.rekrutmen_tahapan || []).filter((s) => s && s.nama);
@@ -1244,15 +1240,17 @@
       const pick = activeStages[activeStages.length - 1] || stages[0];
       if (!pick) return;
 
-      defaultTahapanIdx = foundIdx;
-      tahapanData = list;
-
       const endMs = parseDateMs(pick.tanggal_akhir);
       const daysLeft = endMs !== null && endMs >= now ? Math.ceil((endMs - now) / 86400000) : null;
       const countdown = daysLeft !== null ? ` · Berakhir ${daysLeft === 0 ? "hari ini" : `${daysLeft} hari lagi`}` : "";
 
-      els.activePhaseText.innerHTML = `Fase aktif: <strong>${escapeHtml(pick.nama)}</strong> (${escapeHtml(ev.event_nama || "CASN 2026")})${escapeHtml(countdown)}`;
-      els.activePhaseStrip.hidden = false;
+      if (els.landingTimelineSubtitle) {
+        els.landingTimelineSubtitle.textContent = `${ev.event_nama || "CASN 2026"}${ev.rekrutmen_instansi_nama ? ` · ${ev.rekrutmen_instansi_nama}` : ""} (${stages.length} tahap)`;
+      }
+      if (els.activePhaseStrip) {
+        els.activePhaseText.innerHTML = `Fase aktif: <strong>${escapeHtml(pick.nama)}</strong> (${escapeHtml(ev.event_nama || "CASN 2026")})${escapeHtml(countdown)}`;
+        els.activePhaseStrip.hidden = false;
+      }
     } catch {
       // Ignore optional strip errors
     }
@@ -1928,7 +1926,31 @@
     });
 
     els.openInfoBtn.addEventListener("click", openInfoModal);
-    els.activePhaseStrip?.addEventListener("click", openInfoModal);
+    els.activePhaseStrip?.addEventListener("click", () => {
+      if (els.timelineBody.hidden) {
+        els.timelineBody.hidden = false;
+        els.toggleTimelineBtn.setAttribute("aria-expanded", "true");
+        els.toggleTimelineBtn.textContent = "Minimize";
+      }
+      els.timelineSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    els.toggleTimelineBtn?.addEventListener("click", () => {
+      const isHidden = els.timelineBody.hidden;
+      els.timelineBody.hidden = !isHidden;
+      els.toggleTimelineBtn.setAttribute("aria-expanded", String(isHidden));
+      els.toggleTimelineBtn.textContent = isHidden ? "Minimize" : "Tampilkan Timeline";
+    });
+
+    els.landingTahapanSelect?.addEventListener("change", (e) => {
+      const idx = Number(e.target.value);
+      const ev = tahapanData[idx];
+      renderVerticalTimeline(els.landingTimelineList, ev);
+      if (ev && els.landingTimelineSubtitle) {
+        const stagesCount = (ev.rekrutmen_tahapan || []).filter((s) => s && s.nama).length;
+        els.landingTimelineSubtitle.textContent = `${ev.event_nama || "CASN 2026"}${ev.rekrutmen_instansi_nama ? ` · ${ev.rekrutmen_instansi_nama}` : ""} (${stagesCount} tahap)`;
+      }
+    });
     els.mobileOpenInfoBtn.addEventListener("click", () => {
       closeMobileDrawer();
       openInfoModal();

@@ -19,8 +19,8 @@
   --accent-soft: rgba(3, 105, 161, 0.1);
   --accent-ink: #FFFFFF;
 
-  --flag-priority: #B45309;
-  --flag-priority-bg: rgba(180, 83, 9, 0.1);
+  --flag-priority: #92400E;
+  --flag-priority-bg: rgba(146, 64, 14, 0.12);
   --flag-target: #0369A1;
   --flag-target-bg: rgba(3, 105, 161, 0.1);
   --flag-ignored: #475569;
@@ -2252,4 +2252,149 @@ body {
   width: 2px;
   background: var(--ink);
   z-index: 2;
+}
+
+/* ==========================================================================
+   Vertical Line-Chart Timeline (Landing Page & Modal)
+   ========================================================================== */
+
+.timeline-section {
+  padding-bottom: 36px;
+}
+
+.timeline-core {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.timeline-select {
+  width: auto;
+  min-width: 240px;
+  max-width: 100%;
+  height: 38px;
+}
+
+.timeline-body[hidden] {
+  display: none;
+}
+
+.v-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-left: 28px;
+}
+
+.v-timeline::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: var(--bezel-ring);
+}
+
+.v-node {
+  position: relative;
+  padding: 0 0 18px 16px;
+}
+
+.v-node:last-child {
+  padding-bottom: 0;
+}
+
+.v-node::before {
+  content: "";
+  position: absolute;
+  left: -28px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: transparent;
+}
+
+.v-node.is-done::before,
+.v-node.is-active::before {
+  background: var(--accent);
+}
+
+.v-node.is-active::before {
+  bottom: auto;
+  height: 12px;
+}
+
+.v-dot {
+  position: absolute;
+  left: -25px;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 2.5px solid var(--ink-muted);
+  z-index: 1;
+}
+
+.v-node.is-done .v-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.v-node.is-active .v-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.v-node.is-upcoming .v-dot {
+  border-color: var(--flag-priority);
+}
+
+.v-card {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.v-node.is-active .v-card {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.v-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.v-meta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 768px) {
+  .timeline-core {
+    padding: 18px 16px;
+  }
+
+  .timeline-select {
+    width: 100%;
+    min-width: 0;
+  }
 }
