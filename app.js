@@ -141,6 +141,10 @@
     mapPusatCount: document.getElementById("map-pusat-count"),
     indonesiaMapSvg: document.getElementById("indonesia-map-svg"),
     mapTooltip: document.getElementById("map-tooltip"),
+    mapDetailTitle: document.getElementById("map-detail-title"),
+    mapDetailHint: document.getElementById("map-detail-hint"),
+    mapDetailList: document.getElementById("map-detail-list"),
+    mapResetRegionBtn: document.getElementById("map-reset-region-btn"),
   };
 
   const REGION_RULES = [
@@ -196,6 +200,27 @@
       }
     }
     return "PUSAT";
+  }
+
+  function extractDistrictLabel(lokasi, regionCode) {
+    if (!lokasi) return "Unit Pusat";
+    const kabMatch = lokasi.match(/\b((?:Kab\.|Kota)\s+[^|]+)/i);
+    if (kabMatch) return kabMatch[1].trim();
+
+    if (regionCode && regionCode !== "PUSAT") {
+      const rule = REGION_RULES.find(([c]) => c === regionCode);
+      if (rule) {
+        const lower = lokasi.toLowerCase();
+        for (const kw of rule[1]) {
+          if (lower.includes(kw)) {
+            return kw.replace(/\b\w/g, (ch) => ch.toUpperCase());
+          }
+        }
+      }
+    }
+
+    const parts = lokasi.split("|").map((s) => s.trim()).filter(Boolean);
+    return parts[1] || parts[0] || "Lainnya";
   }
 
   function readJsonStorage(key, fallback) {
@@ -602,9 +627,11 @@
         const ratio = st.count / maxCount;
         tier = ratio > 0.65 ? 4 : ratio > 0.35 ? 3 : ratio > 0.12 ? 2 : 1;
       }
+      const isSelected = state.region === code;
+      const isDimmed = Boolean(state.region) && !isSelected;
       pathEl.setAttribute(
         "class",
-        `map-province map-tier-${tier}${state.region === code ? " is-selected" : ""}`
+        `map-province map-tier-${tier}${isSelected ? " is-selected" : ""}${isDimmed ? " is-dimmed" : ""}`
       );
       pathEl.dataset.count = String(st.count);
       pathEl.dataset.quota = String(st.quota);
@@ -621,6 +648,77 @@
     } else {
       els.mapSubtitle.textContent = "Klik provinsi atau Unit Pusat untuk menyaring formasi";
     }
+
+    renderMapDetailPanel(statsByRegion);
+  }
+
+  function renderMapDetailPanel(statsByRegion) {
+    if (!els.mapDetailList) return;
+
+    if (!state.region) {
+      els.mapDetailTitle.textContent = "Top 12 Provinsi";
+      els.mapDetailHint.textContent = "Klik provinsi di peta atau daftar untuk lihat Kab/Kota";
+      els.mapResetRegionBtn.hidden = true;
+
+      const topProv = Array.from(statsByRegion.entries())
+        .filter(([code]) => code !== "PUSAT")
+        .sort((a, b) => b[1].quota - a[1].quota)
+        .slice(0, 12);
+      const maxQ = topProv[0]?.[1].quota || 1;
+
+      els.mapDetailList.innerHTML = topProv
+        .map(([code, st]) => {
+          const pct = Math.max(4, Math.round((st.quota / maxQ) * 100));
+          const name = REGION_NAMES.get(code) || code;
+          return `
+            <button type="button" class="bar-item" data-detail-region="${escapeHtml(code)}">
+              <div class="bar-row-top">
+                <span class="bar-label">${escapeHtml(name)}</span>
+                <span class="bar-val">${formatNumber(st.count)} formasi · ${formatNumber(st.quota)}</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            </button>
+          `;
+        })
+        .join("");
+      return;
+    }
+
+    const regName = REGION_NAMES.get(state.region) || state.region;
+    els.mapDetailTitle.textContent = `Daerah di ${regName}`;
+    els.mapDetailHint.textContent = "Klik Kabupaten/Kota atau unit untuk menyaring lebih spesifik";
+    els.mapResetRegionBtn.hidden = false;
+
+    const districtMap = new Map();
+    for (const item of state.raw) {
+      if (item._regionCode !== state.region) continue;
+      const label = item._districtLabel || "Lainnya";
+      const prev = districtMap.get(label) || { count: 0, quota: 0 };
+      prev.count += 1;
+      prev.quota += Number(item.jumlah || 0);
+      districtMap.set(label, prev);
+    }
+
+    const sorted = Array.from(districtMap.entries()).sort((a, b) => b[1].quota - a[1].quota);
+    const maxQ = sorted[0]?.[1].quota || 1;
+
+    els.mapDetailList.innerHTML = sorted.length
+      ? sorted
+          .map(([label, st]) => {
+            const pct = Math.max(4, Math.round((st.quota / maxQ) * 100));
+            const isSel = state.lokasi.trim().toLowerCase() === label.toLowerCase();
+            return `
+              <button type="button" class="bar-item ${isSel ? "is-selected" : ""}" data-detail-lokasi="${escapeHtml(label)}">
+                <div class="bar-row-top">
+                  <span class="bar-label">${escapeHtml(label)}</span>
+                  <span class="bar-val">${formatNumber(st.count)} · ${formatNumber(st.quota)}</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+              </button>
+            `;
+          })
+          .join("")
+      : "<p class='analytics-hint'>Tidak ada rincian daerah.</p>";
   }
 
   function renderAnalytics() {
@@ -1550,8 +1648,35 @@
 
     const toggleRegion = (code) => {
       state.region = state.region === code ? "" : code;
+      if (!state.region) {
+        state.lokasi = "";
+        els.filterLokasi.value = "";
+      }
       applyFiltersAndRender(true);
     };
+
+    els.mapResetRegionBtn.addEventListener("click", () => {
+      state.region = "";
+      state.lokasi = "";
+      els.filterLokasi.value = "";
+      applyFiltersAndRender(true);
+    });
+
+    els.mapDetailList.addEventListener("click", (e) => {
+      const regBtn = e.target.closest("[data-detail-region]");
+      if (regBtn) {
+        state.region = regBtn.getAttribute("data-detail-region") || "";
+        applyFiltersAndRender(true);
+        return;
+      }
+      const lokBtn = e.target.closest("[data-detail-lokasi]");
+      if (lokBtn) {
+        const val = lokBtn.getAttribute("data-detail-lokasi") || "";
+        state.lokasi = state.lokasi.trim().toLowerCase() === val.toLowerCase() ? "" : val;
+        els.filterLokasi.value = state.lokasi;
+        applyFiltersAndRender(true);
+      }
+    });
 
     els.mapPusatBtn.addEventListener("click", () => toggleRegion("PUSAT"));
 
@@ -1811,9 +1936,11 @@
         .map((s) => s.trim().toUpperCase())
         .filter(Boolean);
 
+      const regionCode = resolveRegionCode(item.lokasi_formasi);
       const enriched = {
         ...item,
-        _regionCode: resolveRegionCode(item.lokasi_formasi),
+        _regionCode: regionCode,
+        _districtLabel: extractDistrictLabel(item.lokasi_formasi, regionCode),
         _eduTokens: eduTokens,
         _searchText: [
           item.nama_jabatan,

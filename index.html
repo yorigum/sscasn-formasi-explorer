@@ -358,19 +358,34 @@
           </div>
 
           <div id="map-body" class="map-body">
-            <div class="map-canvas-wrap">
-              <svg id="indonesia-map-svg" class="indonesia-map-svg" role="img" aria-label="Peta interaktif sebaran formasi CPNS dan PPPK Indonesia"></svg>
-              <div id="map-tooltip" class="map-tooltip" hidden></div>
+            <div class="map-left-col">
+              <div class="map-canvas-wrap">
+                <svg id="indonesia-map-svg" class="indonesia-map-svg" role="img" aria-label="Peta interaktif sebaran formasi CPNS dan PPPK Indonesia"></svg>
+                <div id="map-tooltip" class="map-tooltip" hidden></div>
+              </div>
+              <div class="map-legend">
+                <span>Sedikit</span>
+                <span class="legend-swatch swatch-0"></span>
+                <span class="legend-swatch swatch-1"></span>
+                <span class="legend-swatch swatch-2"></span>
+                <span class="legend-swatch swatch-3"></span>
+                <span class="legend-swatch swatch-4"></span>
+                <span>Banyak · Data unit pusat tanpa nama daerah dikelompokkan ke Unit Pusat</span>
+              </div>
             </div>
-            <div class="map-legend">
-              <span>Sedikit</span>
-              <span class="legend-swatch swatch-0"></span>
-              <span class="legend-swatch swatch-1"></span>
-              <span class="legend-swatch swatch-2"></span>
-              <span class="legend-swatch swatch-3"></span>
-              <span class="legend-swatch swatch-4"></span>
-              <span>Banyak · Data unit pusat tanpa nama daerah dikelompokkan ke Unit Pusat</span>
-            </div>
+
+            <aside id="map-detail-panel" class="map-detail-panel" aria-label="Rincian daerah">
+              <div class="map-detail-head">
+                <div>
+                  <h3 class="analytics-panel-title" id="map-detail-title">Top 12 Provinsi</h3>
+                  <p class="analytics-hint" id="map-detail-hint">Klik provinsi di peta atau daftar untuk lihat Kab/Kota</p>
+                </div>
+                <button type="button" id="map-reset-region-btn" class="btn-secondary btn-xs" hidden>
+                  Reset Wilayah
+                </button>
+              </div>
+              <div id="map-detail-list" class="bar-list map-detail-list"></div>
+            </aside>
           </div>
         </div>
       </div>
