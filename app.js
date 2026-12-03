@@ -123,6 +123,15 @@
     tahapanList: document.getElementById("tahapan-list"),
     beritaList: document.getElementById("berita-list"),
     artikelList: document.getElementById("artikel-list"),
+
+    toggleAnalyticsBtn: document.getElementById("toggle-analytics-btn"),
+    analyticsBody: document.getElementById("analytics-body"),
+    analyticsSubtitle: document.getElementById("analytics-subtitle"),
+    analyticsTopAgencies: document.getElementById("analytics-top-agencies"),
+    analyticsPengadaan: document.getElementById("analytics-pengadaan"),
+    analyticsReqSummary: document.getElementById("analytics-req-summary"),
+    analyticsSalary: document.getElementById("analytics-salary"),
+    analyticsSalaryNote: document.getElementById("analytics-salary-note"),
   };
 
   function readJsonStorage(key, fallback) {
@@ -478,8 +487,136 @@
     els.statFilteredCount.textContent = formatNumber(out.length);
     syncUrlFromState();
     renderActiveFilterChips();
+    renderAnalytics();
     renderCards();
     renderPagination();
+  }
+
+  function renderAnalytics() {
+    if (!els.analyticsBody || els.analyticsBody.hidden) return;
+    const rows = state.filtered;
+    const total = rows.length;
+
+    if (total === 0) {
+      els.analyticsSubtitle.textContent = "0 formasi pada filter saat ini";
+      els.analyticsTopAgencies.innerHTML = "<p class='analytics-hint'>Tidak ada data untuk dihitung.</p>";
+      els.analyticsPengadaan.innerHTML = "";
+      els.analyticsReqSummary.innerHTML = "";
+      els.analyticsSalary.innerHTML = "";
+      return;
+    }
+
+    let totalQuota = 0;
+    let noStrCount = 0;
+    let disabilitasCount = 0;
+    let withSalaryCount = 0;
+    const agencyQuota = new Map();
+    const pengadaanCount = new Map();
+    const salaryBuckets = [
+      { label: "< Rp 5 Jt", count: 0 },
+      { label: "Rp 5 – 8 Jt", count: 0 },
+      { label: "Rp 8 – 12 Jt", count: 0 },
+      { label: "> Rp 12 Jt", count: 0 },
+    ];
+
+    for (const item of rows) {
+      const q = Number(item.jumlah || 0);
+      totalQuota += q;
+      if (!item.is_butuh_str) noStrCount++;
+      if (
+        item.is_disabilitas === 1 ||
+        item.is_disabilitas === true ||
+        (item.jenis_formasi && item.jenis_formasi.toLowerCase().includes("disabilitas"))
+      ) {
+        disabilitasCount++;
+      }
+
+      if (item.instansi) {
+        agencyQuota.set(item.instansi, (agencyQuota.get(item.instansi) || 0) + q);
+      }
+      const pKey = item.jenis_pengadaan || "Lainnya";
+      pengadaanCount.set(pKey, (pengadaanCount.get(pKey) || 0) + 1);
+
+      const sal = Number(item.penghasilan_max || item.penghasilan_min || 0);
+      if (sal > 0) {
+        withSalaryCount++;
+        if (sal < 5000000) salaryBuckets[0].count++;
+        else if (sal < 8000000) salaryBuckets[1].count++;
+        else if (sal <= 12000000) salaryBuckets[2].count++;
+        else salaryBuckets[3].count++;
+      }
+    }
+
+    els.analyticsSubtitle.textContent = `Berdasarkan ${formatNumber(total)} formasi (${formatNumber(totalQuota)} kebutuhan)`;
+
+    const topAgencies = Array.from(agencyQuota.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+    const maxAgencyQuota = topAgencies[0]?.[1] || 1;
+
+    els.analyticsTopAgencies.innerHTML = topAgencies
+      .map(([name, quota]) => {
+        const pct = Math.max(4, Math.round((quota / maxAgencyQuota) * 100));
+        return `
+          <button type="button" class="bar-item" data-analytics-instansi="${escapeHtml(name)}" title="Filter ${escapeHtml(name)}">
+            <div class="bar-row-top">
+              <span class="bar-label">${escapeHtml(name)}</span>
+              <span class="bar-val">${formatNumber(quota)}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </button>
+        `;
+      })
+      .join("");
+
+    const pengadaanEntries = Array.from(pengadaanCount.entries()).sort((a, b) => b[1] - a[1]);
+    els.analyticsPengadaan.innerHTML = pengadaanEntries
+      .map(([name, cnt]) => {
+        const pct = Math.max(3, Math.round((cnt / total) * 100));
+        return `
+          <button type="button" class="bar-item" data-analytics-pengadaan="${escapeHtml(name)}" title="Filter ${escapeHtml(name)}">
+            <div class="bar-row-top">
+              <span class="bar-label">${escapeHtml(name)}</span>
+              <span class="bar-val">${formatNumber(cnt)} (${Math.round((cnt / total) * 100)}%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </button>
+        `;
+      })
+      .join("");
+
+    const noStrPct = Math.round((noStrCount / total) * 100);
+    els.analyticsReqSummary.innerHTML = `
+      <div class="mini-stat-box">
+        <span class="mini-stat-k">Tanpa Wajib STR</span>
+        <span class="mini-stat-v">${noStrPct}%</span>
+      </div>
+      <div class="mini-stat-box">
+        <span class="mini-stat-k">Khusus Disabilitas</span>
+        <span class="mini-stat-v">${formatNumber(disabilitasCount)}</span>
+      </div>
+    `;
+
+    els.analyticsSalaryNote.textContent =
+      withSalaryCount > 0
+        ? `${formatNumber(withSalaryCount)} dari ${formatNumber(total)} formasi mencantumkan gaji`
+        : "Belum ada data gaji pada filter ini";
+
+    const maxSalBucket = Math.max(1, ...salaryBuckets.map((b) => b.count));
+    els.analyticsSalary.innerHTML = salaryBuckets
+      .map((b) => {
+        const pct = b.count > 0 ? Math.max(4, Math.round((b.count / maxSalBucket) * 100)) : 0;
+        return `
+          <div class="bar-item is-static">
+            <div class="bar-row-top">
+              <span class="bar-label">${escapeHtml(b.label)}</span>
+              <span class="bar-val">${formatNumber(b.count)}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      })
+      .join("");
   }
 
   function renderActiveFilterChips() {
@@ -1269,6 +1406,32 @@
       const isHidden = els.advancedControls.hidden;
       els.advancedControls.hidden = !isHidden;
       els.toggleAdvancedBtn.setAttribute("aria-expanded", String(isHidden));
+    });
+
+    els.toggleAnalyticsBtn.addEventListener("click", () => {
+      const isHidden = els.analyticsBody.hidden;
+      els.analyticsBody.hidden = !isHidden;
+      els.toggleAnalyticsBtn.setAttribute("aria-expanded", String(isHidden));
+      els.toggleAnalyticsBtn.textContent = isHidden ? "Sembunyikan Statistik" : "Tampilkan Statistik";
+      if (isHidden) renderAnalytics();
+    });
+
+    els.analyticsTopAgencies.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-analytics-instansi]");
+      if (!btn) return;
+      const val = btn.getAttribute("data-analytics-instansi") || "";
+      state.instansi = state.instansi === val ? "" : val;
+      els.filterInstansi.value = state.instansi;
+      applyFiltersAndRender(true);
+    });
+
+    els.analyticsPengadaan.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-analytics-pengadaan]");
+      if (!btn) return;
+      const val = btn.getAttribute("data-analytics-pengadaan") || "";
+      state.pengadaan = state.pengadaan === val ? "" : val;
+      els.filterPengadaan.value = state.pengadaan;
+      applyFiltersAndRender(true);
     });
 
     els.activeFilterChips.addEventListener("click", (e) => {

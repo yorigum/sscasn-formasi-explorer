@@ -331,6 +331,51 @@
       </div>
     </section>
 
+    <!-- Live Visitor Data Analytics Section -->
+    <section class="analytics-section reveal-on-scroll" aria-label="Statistik dan Insight Formasi">
+      <div class="bezel-shell">
+        <div class="bezel-core analytics-core">
+          <div class="analytics-header">
+            <div>
+              <p class="analytics-eyebrow">Insight Data Langsung</p>
+              <h2 class="analytics-title">Statistik Formasi</h2>
+              <p class="analytics-subtitle" id="analytics-subtitle">Menghitung ringkasan data...</p>
+            </div>
+            <button
+              type="button"
+              id="toggle-analytics-btn"
+              class="btn-secondary"
+              aria-expanded="true"
+              aria-controls="analytics-body"
+            >
+              Sembunyikan Statistik
+            </button>
+          </div>
+
+          <div id="analytics-body" class="analytics-grid">
+            <div class="analytics-panel">
+              <h3 class="analytics-panel-title">Top 5 Instansi (Kuota Terbanyak)</h3>
+              <p class="analytics-hint">Klik instansi untuk langsung menyaring daftar di bawah</p>
+              <div id="analytics-top-agencies" class="bar-list"></div>
+            </div>
+
+            <div class="analytics-panel">
+              <h3 class="analytics-panel-title">Komposisi Pengadaan &amp; Syarat</h3>
+              <p class="analytics-hint">Klik jenis pengadaan untuk menyaring</p>
+              <div id="analytics-pengadaan" class="bar-list"></div>
+              <div class="analytics-mini-stats" id="analytics-req-summary"></div>
+            </div>
+
+            <div class="analytics-panel">
+              <h3 class="analytics-panel-title">Sebaran Penghasilan Maksimum</h3>
+              <p class="analytics-hint" id="analytics-salary-note">Distribusi formasi yang mencantumkan gaji</p>
+              <div id="analytics-salary" class="bar-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Results Header & Pagination Top -->
     <section class="results-section" aria-live="polite">
       <div id="active-filter-chips" class="active-filter-chips" hidden></div>
