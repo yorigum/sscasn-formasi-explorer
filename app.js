@@ -22,6 +22,7 @@
     formasi: "",
     instansi: "",
     lokasi: "",
+    region: "",
     edu: "",
     age: "",
     hasSalary: false,
@@ -132,7 +133,70 @@
     analyticsReqSummary: document.getElementById("analytics-req-summary"),
     analyticsSalary: document.getElementById("analytics-salary"),
     analyticsSalaryNote: document.getElementById("analytics-salary-note"),
+
+    toggleMapBtn: document.getElementById("toggle-map-btn"),
+    mapBody: document.getElementById("map-body"),
+    mapSubtitle: document.getElementById("map-subtitle"),
+    mapPusatBtn: document.getElementById("map-pusat-btn"),
+    mapPusatCount: document.getElementById("map-pusat-count"),
+    indonesiaMapSvg: document.getElementById("indonesia-map-svg"),
+    mapTooltip: document.getElementById("map-tooltip"),
   };
+
+  const REGION_RULES = [
+    ["id-ac", ["aceh", "sabang", "lhokseumawe", "langsa", "subulussalam", "pidie", "bireuen", "simeulue", "gayo", "nagan", "singkil", "tamiang"]],
+    ["id-su", ["sumatera utara", "medan", "deli serdang", "labuhanbatu", "nias", "asahan", "simalungun", "binjai", "pematangsiantar", "tapanuli", "karo", "langkat", "serdang bedagai", "mandailing", "toba", "samosir", "dairi", "pakpak", "padangsidimpuan", "tebing tinggi", "sibolga", "tanjungbalai", "batubara", "padang lawas", "humbang"]],
+    ["id-sb", ["sumatera barat", "padang", "payakumbuh", "bukittinggi", "agam", "solok", "pesisir selatan", "pasaman", "tanah datar", "sijunjung", "dharmasraya", "limapuluh kota", "mentawai", "pariaman", "sawahlunto"]],
+    ["id-ri", ["riau", "pekanbaru", "indragiri", "dumai", "kampar", "bengkalis", "siak", "rokan", "kuantan", "pelalawan", "meranti"]],
+    ["id-kr", ["kepulauan riau", "batam", "tanjungpinang", "tanjung pinang", "bintan", "karimun", "natuna", "lingga", "anambas"]],
+    ["id-ja", ["jambi", "sungai penuh", "kerinci", "bungo", "tebo", "merangin", "sarolangun", "batanghari", "tanjung jabung", "muaro jambi"]],
+    ["id-ss", ["sumatera selatan", "palembang", "ogan", "muara enim", "lahat", "musi", "banyuasin", "lubuklinggau", "prabumulih", "pagar alam", "empat lawang", "penukal"]],
+    ["id-bb", ["bangka belitung", "bangka", "belitung", "pangkalpinang", "pangkal pinang"]],
+    ["id-be", ["bengkulu", "rejang lebong", "kepahiang", "mukomuko", "seluma", "kaur", "lebong"]],
+    ["id-la", ["lampung", "bandar lampung", "metro", "tanggamus", "pesawaran", "pringsewu", "tulang bawang", "way kanan", "mesuji", "pesisir barat"]],
+    ["id-bt", ["banten", "tangerang", "serang", "cilegon", "lebak", "pandeglang"]],
+    ["id-jk", ["jakarta", "dki jakarta", "kepulauan seribu"]],
+    ["id-jb", ["jawa barat", "bandung", "bogor", "bekasi", "cianjur", "sumedang", "depok", "garut", "cirebon", "sukabumi", "tasikmalaya", "karawang", "purwakarta", "subang", "indramayu", "kuningan", "majalengka", "ciamis", "pangandaran", "cimahi", "banjar"]],
+    ["id-jt", ["jawa tengah", "semarang", "surakarta", "solo", "pemalang", "kendal", "purbalingga", "temanggung", "magelang", "banyumas", "cilacap", "tegal", "pekalongan", "klaten", "pati", "kudus", "brebes", "kebumen", "purworejo", "wonosobo", "boyolali", "sragen", "grobogan", "blora", "rembang", "jepara", "demak", "batang", "wonogiri", "karanganyar", "sukoharjo", "salatiga", "banjarnegara"]],
+    ["id-yo", ["yogyakarta", "jogja", "bantul", "sleman", "kulon progo", "gunungkidul", "gunung kidul"]],
+    ["id-ji", ["jawa timur", "surabaya", "malang", "banyuwangi", "sidoarjo", "gresik", "jember", "kediri", "madiun", "mojokerto", "pasuruan", "blitar", "probolinggo", "lamongan", "tuban", "bojonegoro", "jombang", "nganjuk", "tulungagung", "trenggalek", "ponorogo", "pacitan", "ngawi", "magetan", "lumajang", "bondowoso", "situbondo", "bangkalan", "sampang", "pamekasan", "sumenep", "batu"]],
+    ["id-ba", ["bali", "denpasar", "badung", "gianyar", "tabanan", "buleleng", "karangasem", "klungkung", "bangli", "jembrana"]],
+    ["id-nb", ["nusa tenggara barat", "mataram", "bima", "lombok", "sumbawa", "dompu"]],
+    ["id-nt", ["nusa tenggara timur", "kupang", "manggarai", "flores", "ende", "sikka", "sumba", "alor", "belu", "timor", "lembata", "rote", "ngada", "nagekeo", "malaka", "sabu"]],
+    ["id-kb", ["kalimantan barat", "pontianak", "ketapang", "sambas", "sanggau", "sintang", "kapuas hulu", "singkawang", "kubu raya", "bengkayang", "landak", "sekadau", "melawi", "kayong"]],
+    ["id-kt", ["kalimantan tengah", "palangka raya", "palangkaraya", "gunung mas", "katingan", "kotawaringin", "kapuas", "barito", "seruyan", "pulang pisau", "lamandau", "sukamara", "murung raya"]],
+    ["id-ks", ["kalimantan selatan", "banjarmasin", "banjarbaru", "tanah laut", "tanah bumbu", "kotabaru", "tapin", "hulu sungai", "tabalong", "balangan"]],
+    ["id-ki", ["kalimantan timur", "samarinda", "balikpapan", "penajam paser utara", "mahakam ulu", "kutai", "berau", "bontang", "paser"]],
+    ["id-ku", ["kalimantan utara", "tarakan", "malinau", "bulungan", "nunukan", "tana tidung"]],
+    ["id-sa", ["sulawesi utara", "manado", "bitung", "tomohon", "kotamobagu", "kepulauan sangihe", "sangihe", "minahasa", "bolaang", "talaud", "sitaro"]],
+    ["id-go", ["gorontalo", "boalemo", "bone bolango", "pohuwato"]],
+    ["id-st", ["sulawesi tengah", "palu", "poso", "donggala", "tolitoli", "banggai", "morowali", "parigi", "buol", "sigi", "tojo"]],
+    ["id-sr", ["sulawesi barat", "mamuju", "majene", "polewali", "mamasa", "pasangkayu"]],
+    ["id-sn", ["sulawesi selatan", "makassar", "gowa", "maros", "bone", "bulukumba", "luwu", "parepare", "palopo", "pinrang", "wajo", "sinjai", "bantaeng", "takalar", "toraja", "jeneponto", "selayar", "pangkajene", "barru", "soppeng", "sidenreng", "enrekang"]],
+    ["id-sg", ["sulawesi tenggara", "kendari", "baubau", "konawe", "kolaka", "muna", "buton", "bombana", "wakatobi"]],
+    ["id-ma", ["maluku", "ambon", "tual", "seram", "buru", "tanimbar", "kei", "aru"]],
+    ["id-mu", ["maluku utara", "ternate", "tidore", "halmahera", "morotai", "sula", "taliabu"]],
+    ["id-pb", ["papua barat", "manokwari", "sorong", "fakfak", "raja ampat", "kaimana", "teluk bintuni", "teluk wondama", "tambrauw", "maybrat"]],
+    ["id-pa", ["papua", "jayapura", "merauke", "mimika", "nabire", "biak", "keerom", "sentani", "wamena", "jayawijaya", "asmat", "boven digoel", "yapen", "sarmi", "timika"]],
+  ];
+
+  const REGION_NAMES = new Map([["PUSAT", "Unit Pusat / Nasional"]]);
+  if (window.INDONESIA_SVG_MAP?.locations) {
+    for (const loc of window.INDONESIA_SVG_MAP.locations) {
+      REGION_NAMES.set(loc.id, loc.name);
+    }
+  }
+
+  function resolveRegionCode(lokasi) {
+    if (!lokasi) return "PUSAT";
+    const lower = lokasi.toLowerCase();
+    for (const [code, keywords] of REGION_RULES) {
+      for (const kw of keywords) {
+        if (lower.includes(kw)) return code;
+      }
+    }
+    return "PUSAT";
+  }
 
   function readJsonStorage(key, fallback) {
     try {
@@ -385,6 +449,7 @@
     state.formasi = params.get("formasi") || "";
     state.instansi = params.get("instansi") || "";
     state.lokasi = params.get("lokasi") || "";
+    state.region = params.get("region") || "";
     state.edu = params.get("edu") ?? savedProfile.edu ?? "";
     state.age = params.get("age") ?? savedProfile.age ?? "";
     state.flagTab = params.get("tab") || "all";
@@ -413,6 +478,7 @@
     if (state.formasi) params.set("formasi", state.formasi);
     if (state.instansi) params.set("instansi", state.instansi);
     if (state.lokasi) params.set("lokasi", state.lokasi);
+    if (state.region) params.set("region", state.region);
     if (state.edu) params.set("edu", state.edu);
     if (state.age) params.set("age", state.age);
     if (state.flagTab !== "all") params.set("tab", state.flagTab);
@@ -449,6 +515,8 @@
       if (lokasiQuery) {
         if (!(item.lokasi_formasi || "").toLowerCase().includes(lokasiQuery)) return false;
       }
+
+      if (state.region && item._regionCode !== state.region) return false;
 
       if (eduQuery) {
         const eduText = (item.nama_pendidikan || item.group_pendidikan || "").toUpperCase();
@@ -487,9 +555,72 @@
     els.statFilteredCount.textContent = formatNumber(out.length);
     syncUrlFromState();
     renderActiveFilterChips();
+    renderIndonesiaMap();
     renderAnalytics();
     renderCards();
     renderPagination();
+  }
+
+  let mapInitialized = false;
+  function initIndonesiaMap() {
+    if (mapInitialized || !window.INDONESIA_SVG_MAP || !els.indonesiaMapSvg) return;
+    const mapData = window.INDONESIA_SVG_MAP;
+    els.indonesiaMapSvg.setAttribute("viewBox", mapData.viewBox || "0 29 793 288");
+    els.indonesiaMapSvg.innerHTML = mapData.locations
+      .map(
+        (loc) =>
+          `<path id="${escapeHtml(loc.id)}" data-region-code="${escapeHtml(loc.id)}" class="map-province map-tier-0" d="${escapeHtml(loc.path)}"><title>${escapeHtml(loc.name)}</title></path>`
+      )
+      .join("");
+    mapInitialized = true;
+  }
+
+  function renderIndonesiaMap() {
+    if (!els.indonesiaMapSvg) return;
+    initIndonesiaMap();
+
+    const statsByRegion = new Map();
+    const sourceRows = state.region ? state.raw : state.filtered;
+    for (const item of sourceRows) {
+      const code = item._regionCode || "PUSAT";
+      const prev = statsByRegion.get(code) || { count: 0, quota: 0 };
+      prev.count += 1;
+      prev.quota += Number(item.jumlah || 0);
+      statsByRegion.set(code, prev);
+    }
+
+    let maxCount = 0;
+    for (const [code, st] of statsByRegion.entries()) {
+      if (code !== "PUSAT" && st.count > maxCount) maxCount = st.count;
+    }
+
+    els.indonesiaMapSvg.querySelectorAll(".map-province").forEach((pathEl) => {
+      const code = pathEl.getAttribute("data-region-code");
+      const st = statsByRegion.get(code) || { count: 0, quota: 0 };
+      let tier = 0;
+      if (st.count > 0 && maxCount > 0) {
+        const ratio = st.count / maxCount;
+        tier = ratio > 0.65 ? 4 : ratio > 0.35 ? 3 : ratio > 0.12 ? 2 : 1;
+      }
+      pathEl.setAttribute(
+        "class",
+        `map-province map-tier-${tier}${state.region === code ? " is-selected" : ""}`
+      );
+      pathEl.dataset.count = String(st.count);
+      pathEl.dataset.quota = String(st.quota);
+    });
+
+    const pusatStats = statsByRegion.get("PUSAT") || { count: 0, quota: 0 };
+    els.mapPusatCount.textContent = formatNumber(pusatStats.count);
+    els.mapPusatBtn.classList.toggle("is-selected", state.region === "PUSAT");
+
+    if (state.region) {
+      const regName = REGION_NAMES.get(state.region) || state.region;
+      const st = statsByRegion.get(state.region) || { count: 0, quota: 0 };
+      els.mapSubtitle.textContent = `Terpilih: ${regName} (${formatNumber(st.count)} formasi · ${formatNumber(st.quota)} kebutuhan) — klik lagi untuk reset`;
+    } else {
+      els.mapSubtitle.textContent = "Klik provinsi atau Unit Pusat untuk menyaring formasi";
+    }
   }
 
   function renderAnalytics() {
@@ -629,6 +760,7 @@
     if (state.formasi) addChip(`Formasi: ${state.formasi}`, () => { state.formasi = ""; els.filterFormasi.value = ""; });
     if (state.instansi) addChip(`Instansi: ${state.instansi}`, () => { state.instansi = ""; els.filterInstansi.value = ""; });
     if (state.lokasi) addChip(`Lokasi: ${state.lokasi}`, () => { state.lokasi = ""; els.filterLokasi.value = ""; });
+    if (state.region) addChip(`Wilayah: ${REGION_NAMES.get(state.region) || state.region}`, () => { state.region = ""; });
     if (state.edu) addChip(`Pendidikan: ${state.edu}`, () => { state.edu = ""; els.filterEdu.value = ""; saveProfilePrefs(); });
     if (state.age) addChip(`Usia: ${state.age} th`, () => { state.age = ""; els.profileAge.value = ""; saveProfilePrefs(); });
     if (state.hasSalary) addChip("Ada Penghasilan", () => { state.hasSalary = false; els.filterHasSalary.checked = false; });
@@ -1251,6 +1383,7 @@
     state.formasi = "";
     state.instansi = "";
     state.lokasi = "";
+    state.region = "";
     state.edu = "";
     state.age = "";
     state.hasSalary = false;
@@ -1406,6 +1539,41 @@
       const isHidden = els.advancedControls.hidden;
       els.advancedControls.hidden = !isHidden;
       els.toggleAdvancedBtn.setAttribute("aria-expanded", String(isHidden));
+    });
+
+    els.toggleMapBtn.addEventListener("click", () => {
+      const isHidden = els.mapBody.hidden;
+      els.mapBody.hidden = !isHidden;
+      els.toggleMapBtn.setAttribute("aria-expanded", String(isHidden));
+      els.toggleMapBtn.textContent = isHidden ? "Sembunyikan Peta" : "Tampilkan Peta";
+    });
+
+    const toggleRegion = (code) => {
+      state.region = state.region === code ? "" : code;
+      applyFiltersAndRender(true);
+    };
+
+    els.mapPusatBtn.addEventListener("click", () => toggleRegion("PUSAT"));
+
+    els.indonesiaMapSvg.addEventListener("click", (e) => {
+      const pathEl = e.target.closest("[data-region-code]");
+      if (!pathEl) return;
+      toggleRegion(pathEl.getAttribute("data-region-code"));
+    });
+
+    els.indonesiaMapSvg.addEventListener("mouseover", (e) => {
+      const pathEl = e.target.closest("[data-region-code]");
+      if (!pathEl) return;
+      const code = pathEl.getAttribute("data-region-code");
+      const name = REGION_NAMES.get(code) || code;
+      const cnt = Number(pathEl.dataset.count || 0);
+      const q = Number(pathEl.dataset.quota || 0);
+      els.mapTooltip.textContent = `${name}: ${formatNumber(cnt)} formasi (${formatNumber(q)} kebutuhan)`;
+      els.mapTooltip.hidden = false;
+    });
+
+    els.indonesiaMapSvg.addEventListener("mouseleave", () => {
+      els.mapTooltip.hidden = true;
     });
 
     els.toggleAnalyticsBtn.addEventListener("click", () => {
@@ -1645,6 +1813,7 @@
 
       const enriched = {
         ...item,
+        _regionCode: resolveRegionCode(item.lokasi_formasi),
         _eduTokens: eduTokens,
         _searchText: [
           item.nama_jabatan,

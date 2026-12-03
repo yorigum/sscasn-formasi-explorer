@@ -331,6 +331,51 @@
       </div>
     </section>
 
+    <!-- Interactive Indonesia Map Section -->
+    <section class="map-section reveal-on-scroll" aria-label="Peta Sebaran Formasi Indonesia">
+      <div class="bezel-shell">
+        <div class="bezel-core map-core">
+          <div class="analytics-header">
+            <div>
+              <p class="analytics-eyebrow">Sebaran Geografis</p>
+              <h2 class="analytics-title">Peta Formasi Indonesia</h2>
+              <p class="analytics-subtitle" id="map-subtitle">Klik provinsi atau Unit Pusat untuk menyaring formasi</p>
+            </div>
+            <div class="map-header-actions">
+              <button type="button" id="map-pusat-btn" class="btn-secondary" data-region-code="PUSAT">
+                Unit Pusat / Nasional (<span id="map-pusat-count">0</span>)
+              </button>
+              <button
+                type="button"
+                id="toggle-map-btn"
+                class="btn-secondary"
+                aria-expanded="true"
+                aria-controls="map-body"
+              >
+                Sembunyikan Peta
+              </button>
+            </div>
+          </div>
+
+          <div id="map-body" class="map-body">
+            <div class="map-canvas-wrap">
+              <svg id="indonesia-map-svg" class="indonesia-map-svg" role="img" aria-label="Peta interaktif sebaran formasi CPNS dan PPPK Indonesia"></svg>
+              <div id="map-tooltip" class="map-tooltip" hidden></div>
+            </div>
+            <div class="map-legend">
+              <span>Sedikit</span>
+              <span class="legend-swatch swatch-0"></span>
+              <span class="legend-swatch swatch-1"></span>
+              <span class="legend-swatch swatch-2"></span>
+              <span class="legend-swatch swatch-3"></span>
+              <span class="legend-swatch swatch-4"></span>
+              <span>Banyak · Data unit pusat tanpa nama daerah dikelompokkan ke Unit Pusat</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Live Visitor Data Analytics Section -->
     <section class="analytics-section reveal-on-scroll" aria-label="Statistik dan Insight Formasi">
       <div class="bezel-shell">
@@ -609,6 +654,7 @@
       document.head.appendChild(vaScript);
     }
   </script>
+  <script src="data/indonesia-map.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
