@@ -1,1 +1,1 @@
-window.SSCASN_STATUS = {"checked_at":"2026-12-05T05:15:58.137Z","feeds":{"formasi":"unchanged","tahapan":"unchanged","berita":"updated"}};
+window.SSCASN_STATUS = {"checked_at":"2026-12-05T14:55:30.997Z","feeds":{"formasi":"updated","tahapan":"unchanged","berita":"updated"}};
